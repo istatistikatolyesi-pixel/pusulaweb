@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pusula — Sonuç</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="data-ask-hayati.js" defer></script>
+  <script src="data-kariyer-basari.js" defer></script>
+  <script src="data-kisisel-gelisim.js" defer></script>
+  <script src="data-zihinsel-saglik.js" defer></script>
+  <script src="data-sosyal-hayat.js" defer></script>
+  <script src="data-ebeveynlik.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body data-page="results">
+  <header class="site-header only-brand">
+    <div class="brand small">
+      <a class="brand-link" href="index.html">← Pusula</a>
+    </div>
+  </header>
+
+  <main class="container fade-in">
+    <section id="resultCard" class="result-card">
+      <div class="result-badge">Pusula Sonuç</div>
+      <h2 id="resultTitle">Sonuç Başlığı</h2>
+      <p id="resultMeta" class="muted"></p>
+      <p id="resultText" class="result-text"></p>
+    </section>
+
+    <div class="result-actions">
+      <button id="shareBtn" class="btn primary">Sonucu Paylaş</button>
+      <button id="downloadBtn" class="btn ghost">Görseli İndir</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2025 Pusula</small>
+  </footer>
+</body>
+</html>

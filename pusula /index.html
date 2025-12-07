@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pusula — Kendini Tanı, Yönünü Bul</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Veri kaynakları (sırayı bozma) -->
+  <script src="data-ask-hayati.js" defer></script>
+  <script src="data-kariyer-basari.js" defer></script>
+  <script src="data-kisisel-gelisim.js" defer></script>
+  <script src="data-zihinsel-saglik.js" defer></script>
+  <script src="data-sosyal-hayat.js" defer></script>
+  <script src="data-ebeveynlik.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body data-page="home">
+  <header class="site-header only-brand">
+    <div class="brand">
+      <div class="compass" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="compass-svg" role="img" aria-label="Pusula">
+          <circle cx="60" cy="60" r="54" class="compass-ring"/>
+          <g class="needle">
+            <polygon points="60,18 66,60 60,66 54,60" class="needle-top"/>
+            <polygon points="60,102 54,60 60,54 66,60" class="needle-bottom"/>
+          </g>
+          <circle cx="60" cy="60" r="6" class="hub"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Pusula</h1>
+        <p>Kendini Tanı, Yönünü Bul</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container fade-in">
+    <!-- Slogan ve kısa açıklama -->
+    <section class="hero hero-light">
+      <h2>Bilimsel ölçeklerle kendine ayna tut.</h2>
+      <p class="sub">Kategorini seç, ölçeğe gir, 10 soruyu yanıtla; anında net ve anlaşılır yorumunu gör.</p>
+      <div class="blob b1"></div><div class="blob b2"></div>
+    </section>
+
+    <!-- Kategoriler -->
+    <section class="grid-section">
+      <h3 class="section-title">Kategoriler</h3>
+      <div id="categoryGrid" class="card-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2025 Pusula</small>
+  </footer>
+</body>
+</html>

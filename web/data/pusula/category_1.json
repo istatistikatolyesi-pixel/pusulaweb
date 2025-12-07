@@ -1,0 +1,237 @@
+{
+  "id": 1,
+  "name": "Aşk Hayatı & İlişkiler",
+  "tests": [
+    {
+      "id": "test-1",
+      "title": "Aşk Haritanız: Hangi Bağlanma Stiline Sahipsiniz?",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Partnerinizle önemli bir konuda tartıştınız ve konu tatlıya bağlanmadan kapandı. O an ve sonrasında ilk içgüdünüz ne olur?",
+          "answers": {
+            "A": {
+              "text": "İkimizin de sakinleşmesi için biraz zaman tanır, sonra konuyu tekrar konuşup ortak bir çözüm bulmayı teklif ederim.",
+              "score": 10
+            },
+            "B": {
+              "text": "Konu kapanır kapanmaz peşinden gider, barışmak için aşırı çabalarım. Uykularım kaçar, barışana kadar sürekli mesaj atarım.",
+              "score": 5
+            },
+            "C": {
+              "text": "Konuyu tamamen kapatır, kendi dünyama çekilirim. Sanki hiç yaşanmamış gibi davranır, günlerce o konunun açılmasından kaçınırım.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "question": "Partneriniz size haber vermeden arkadaşlarıyla dışarıda uzun bir gece geçiriyor ve mesajlarınıza saatler sonra dönüyor. Tepkiniz ne olur?",
+          "answers": {
+            "A": {
+              "text": "Meşgul olduğunu ve eğlendiğini düşünürüm. Döndüğünde \"Umarım güzel vakit geçirmişsindir, seni merak ettim\" gibi bir mesaj atarım.",
+              "score": 10
+            },
+            "B": {
+              "text": "Aklıma en kötü senaryolar gelir. Aldatılıyor muyum, benden sıkıldı mı? Döndüğünde sitem dolu ve hesap soran bir tavır sergilerim.",
+              "score": 5
+            },
+            "C": {
+              "text": "\"Oh ne güzel, bana da tek başıma vakit geçirmek için fırsat doğdu\" derim. Hatta döndüğünde biraz mesafeli davranırım ki bu durumun beni etkilemediğini görsün.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 3,
+          "question": "Çok zor bir gün geçirdiniz ve moraliniz çok bozuk. Partnerinizin yanına gittiğinizde ne yaparsınız?",
+          "answers": {
+            "A": {
+              "text": "\"Bugün gerçekten kötüydü, biraz sarılmaya ve desteğine ihtiyacım var\" diyerek duygularımı açıkça ifade ederim.",
+              "score": 10
+            },
+            "B": {
+              "text": "Onun beni teselli etmesini bekler, surat asarım. Yeterince ilgilenmezse \"Beni hiç umursamıyorsun\" diye alınganlık yaparım.",
+              "score": 5
+            },
+            "C": {
+              "text": "Hiçbir şey belli etmemeye çalışırım. \"Neyin var?\" diye sorduğunda \"Bir şey yok, yorgunum sadece\" der, konuyu kapatırım. Kendi başıma halletmem gerektiğini düşünürüm.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 4,
+          "question": "İlişkinizde kendinizi \"daha fazla ilgiye ve sevgiye\" ihtiyaç duyarken buldunuz. Bunu nasıl dile getirirsiniz?",
+          "answers": {
+            "A": {
+              "text": "Uygun bir zamanda, \"Son zamanlarda sana biraz daha yakın olmaya, birlikte daha çok şey yapmaya ihtiyacım var gibi hissediyorum\" derim.",
+              "score": 10
+            },
+            "B": {
+              "text": "Sürekli imalarda bulunur, \"Falancanın sevgilisi ona ne güzel sürprizler yapıyor\" gibi kıyaslamalar yaparım. İsteğim anlaşılmayınca küserim.",
+              "score": 5
+            },
+            "C": {
+              "text": "Bu ihtiyacımı \"zayıflık\" olarak görürüm. Dile getirmekten utanır, kendi kendime yetmem gerektiğini düşünerek geri çekilirim.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 5,
+          "question": "Partneriniz, sizin pek de hazzetmediğiniz bir arkadaşıyla sık sık görüşmek istiyor. Yaklaşımınız ne olur?",
+          "answers": {
+            "A": {
+              "text": "Onun kendi arkadaş çevresine saygı duyarım ama o arkadaşıyla ilgili endişelerimi ve nedenlerini açıkça, suçlamadan anlatırım.",
+              "score": 10
+            },
+            "B": {
+              "text": "O arkadaşıyla her buluştuğunda kriz çıkarır, surat asar, telefonla sürekli ararım. Onu bir seçim yapmaya zorlarım.",
+              "score": 5
+            },
+            "C": {
+              "text": "\"Senin hayatın, senin kararın\" derim ama içten içe soğurum. O buluşmalara gittiğinde kendi planlarımı yapar, mesafemi koyarım.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 6,
+          "question": "Geleceğe dair ciddi bir karar alınacak (evlilik, taşınma vb.). İlk tepkiniz ne olur?",
+          "answers": {
+            "A": {
+              "text": "Heyecanlanır ve bu kararın ikimiz için de artılarını ve eksilerini konuşmak, ortak bir plan yapmak için sabırsızlanırım.",
+              "score": 10
+            },
+            "B": {
+              "text": "Aşırı heyecanlanır ve hemen her şeyi planlamaya başlarım. Partnerim en ufak bir tereddüt gösterse paniğe kapılırım.",
+              "score": 5
+            },
+            "C": {
+              "text": "İçimi bir korku ve \"kapana kısılmışlık\" hissi kaplar. Konuyu ertelemeye, \"daha zamanı değil\" gibi bahanelerle kaçmaya çalışırım.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 7,
+          "question": "Partneriniz sizin için çok anlamlı, düşünülmüş bir hediye alıyor. Ne hissedersiniz?",
+          "answers": {
+            "A": {
+              "text": "Çok mutlu olur, sevildiğimi ve düşünüldüğümü hissederim. Minnettarlığımı sıcak bir şekilde gösteririm.",
+              "score": 10
+            },
+            "B": {
+              "text": "Çok mutlu olurum ama hemen aklıma \"Ben ona bu kadar değerli bir hediye almadım, acaba karşılığını verebilecek miyim?\" kaygısı düşer.",
+              "score": 5
+            },
+            "C": {
+              "text": "Biraz mahcup olur, ne tepki vereceğimi bilemem. Aşırı duygusal gösterilerden kaçınır, \"Ne gerek vardı?\" gibi bir tepki verebilirim.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 8,
+          "question": "Bir sosyal ortamda, partneriniz başkalarıyla çok samimi ve neşeli bir şekilde sohbet ediyor. İçinizden ne geçer?",
+          "answers": {
+            "A": {
+              "text": "Onun bu kadar sosyal ve sevilen biri olmasından gurur duyarım. Ben de sohbete katılır veya kendi sohbetimi kurarım.",
+              "score": 10
+            },
+            "B": {
+              "text": "Gözüm sürekli onun üzerinde olur. \"Beni unuttu, onlarla daha mutlu\" diye düşünür, yanına gidip ilgiyi kendi üzerime çekmeye çalışırım.",
+              "score": 5
+            },
+            "C": {
+              "text": "Ortamdan sıkılır, kendi köşeme çekilirim. Onun bu \"aşırı sosyal\" halleri beni biraz yorar ve oradan ayrılmak isterim.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 9,
+          "question": "Partneriniz sizden, onun için önemli olan ama sizin hiç ilginizi çekmeyen bir aktiviteye katılmanızı istiyor (örn: bir spor maçı, bir hobi kursu). Ne yaparsınız?",
+          "answers": {
+            "A": {
+              "text": "Onun için önemli olduğunu bildiğim için ona eşlik ederim. Belki ben de keyif alacak bir şeyler bulurum, bulamazsam da onun mutluluğu için orada olurum.",
+              "score": 10
+            },
+            "B": {
+              "text": "İsteksizce giderim ama bütün aktivite boyunca surat asar, sıkıldığımı belli ederim ki bir daha istemesin.",
+              "score": 5
+            },
+            "C": {
+              "text": "Net bir şekilde \"O tür şeyler bana göre değil, sen tek başına git\" derim. Onun bu isteğini bir tür \"alanıma müdahale\" olarak görürüm.",
+              "score": 1
+            }
+          }
+        },
+        {
+          "id": 10,
+          "question": "\"Seni seviyorum\" cümlesini ilişkinizde hangi sıklıkta ve durumda kullanırsınız?",
+          "answers": {
+            "A": {
+              "text": "İçimden geldiğinde, samimi ve doğal bir şekilde. Hem özel anlarda hem de sıradan günlerde bunu söylemekten çekinmem.",
+              "score": 10
+            },
+            "B": {
+              "text": "Çok sık kullanırım, özellikle tartışmalardan sonra veya ondan aynı şeyi duymaya ihtiyaç duyduğumda bir güvence aracı olarak.",
+              "score": 5
+            },
+            "C": {
+              "text": "Söylemekte zorlanırım. Sevginin sözlerle değil, davranışlarla belli edilmesi gerektiğini düşünürüm. Bu tür \"cümleler\" bana biraz yapay gelir.",
+              "score": 1
+            }
+          }
+        }
+      ],
+      "results": {
+        "dusuk": {
+          "baslik": "Aşkın Kaygılı Kaptanı",
+          "genel": "Hoş geldin geminin güvertesine, Kaptan! Pusulan gösteriyor ki, senin aşk gemin limanda sakin sakin durmaktan pek hoşlanmıyor. Dalgaları seviyor, hatta bazen dalga yoksa bile hafiften bir sallanmayı tercih ediyor. İlişkilerde bir \"sevgi radarı\" ile dolaşıyorsun ve bu radar o kadar hassas ki, en ufak bir sinyal değişikliğini bile anında tespit ediyor. Bu durum, psikolojide \"Kaygılı Bağlanma\" olarak bilinen bir stile işaret ediyor. Bu, sevginin azlığından değil, tam tersine sevgiyi kaybetme korkusunun ve belirsizliğe tahammülsüzlüğün bir yansıması. Partnerinin ruh halindeki en ufak bir dalgalanma, senin iç dünyanda bir fırtınaya dönüşebiliyor.",
+          "superGuc": [
+            "Empati Şampiyonu: Başkalarının duygularını bir sismograf gibi hissedersin. Bu, seni inanılmaz düşünceli ve şefkatli bir partner yapar.",
+            "Bağlılık Abidesi: Sen bir ilişkiye girdiğinde, tüm kalbinle oradasındır. Sadakat ve bağlılık senin için nefes almak gibidir.",
+            "Sorun Çözücü: İlişkideki sorunları halının altına süpürmekten nefret edersin. Sorun çözülene kadar uyumazsın, bu da ilişkideki problemlerin büyümesini engeller."
+          ],
+          "gelisim": [
+            "Radar Kalibrasyonu: O hassas radarın bazen olmayan sinyalleri bile algılıyor olabilir. Partnerinin sessizliği, her zaman \"Beni artık sevmiyor\" demek değil, belki sadece \"Bugün işte çok yoruldum\" demektir. Kendine şunu sor: \"Bu düşüncemin kanıtı ne? Ya tam tersi doğruysa?\"",
+            "Kendi Kendine Yetebilme Antrenmanı: Partnerin senin mutluluk kaynağın değil, mutluluğunu paylaştığın kişi olmalı. Tek başına keyif alacağın bir hobi edin. Bu, \"Ben onsuz da değerliyim ve iyiyim\" mesajını beynine gönderecek en güçlü antrenmandır."
+          ],
+          "ilkAdim": "Bu hafta, partnerinden bir güvence veya onay bekleme ihtiyacı hissettiğin ilk anda, dur. Derin bir nefes al ve o ihtiyacını kendin karşılamaya çalış. Kendine \"Ben değerliyim ve seviliyorum\" de. Bu, bağımlılığı azaltıp bağlılığı artırmanın ilk adımıdır."
+        },
+        "orta": {
+          "baslik": "Özgür Ruhlu Amiral",
+          "genel": "Selamlar Amiral! Senin gemin, okyanusları tek başına fethetmek üzere tasarlanmış, zırhlı ve kendinden emin bir fırkateyn gibi. Başka bir geminin çok fazla yaklaşması, manevra alanını kısıtlaması fikrinden pek hoşlanmıyorsun. Yakınlık güzeldir, ama senin için \"fazlası\" biraz boğucu olabilir. Bu durum, psikolojide \"Kaçıngan Bağlanma\" stiline göz kırpıyor. Bu, sevemediğin anlamına gelmez; tam tersine, kendi bağımsızlığını ve kişisel alanını o kadar çok seviyorsun ki, bir ilişkide kendini kaybetmekten ölesiye korkuyorsun. Duygusal anlar, \"tehlikeli sular\" gibi gelebilir ve en iyi savunma, limandan uzaklaşmaktır.",
+          "superGuc": [
+            "Kriz Anı Komutanı: Panik anlarında bile soğukkanlılığını korursun. Duygular mantığının önüne geçmediği için en mantıklı kararları sen alırsın.",
+            "Bağımsızlık Anıtı: Kendi kendine yetebilme konusunda bir ustasın. Mutlu olmak için bir başkasına ihtiyaç duymazsın, bu da seni inanılmaz güçlü kılar.",
+            "Dramadan Uzak Yaşam: Gereksiz kıskançlık krizleri, alınganlıklar senin kitabında yazmaz. İlişkilere mantık ve sakinlik getirirsin."
+          ],
+          "gelisim": [
+            "Zırhı Aralamak: O çelik zırh seni koruyor, evet. Ama aynı zamanda içeri sevginin ve sıcaklığın sızmasını da engelliyor. Bazen gardını indirip \"Bugün yardıma ihtiyacım var\" demek, bir zayıflık değil, insan olmanın bir parçasıdır.",
+            "Duygu Dili Tercümanlığı: Duygular roket bilimi değildir. Onları göstermekten veya duymaktan korkma. Partnerin sana \"Seni özledim\" dediğinde, bu bir talep değil, bir sevgi ifadesidir. Sadece \"Ben de\" demekle başlayabilirsin."
+          ],
+          "ilkAdim": "Bu hafta, partnerinle ilgili hoşuna giden küçücük bir şeyi, sadece bir tanesini, ona söyle. \"Bugün yaptığın o kahve çok iyi geldi\" gibi. Bu, duygusal yakınlık kasını çalıştırmak için yapacağın ilk ve en güvenli antrenmandır."
+        },
+        "yuksek": {
+          "baslik": "Güvenli Liman Kaptanı",
+          "genel": "Kaptan, tebrikler! Senin gemin hem okyanusları keşfedecek kadar cesur, hem de fırtınalarda sığınacak kadar sağlam bir limana sahip. İlişkiler senin için bir savaş alanı değil, birlikte daha güçlü olunan bir \"takım oyunu\". Bu, herkesin hayalini kurduğu o meşhur \"Güvenli Bağlanma\" stilinin ta kendisi. Hem yakınlık kurmaktan korkmuyorsun, hem de kendi kişisel alanını koruyabiliyorsun. Partnerinle hem en iyi arkadaş, hem de tutkulu bir aşıksın. Duygularını açıkça ifade edebilir, aynı zamanda partnerinin duygularına da saygı duyarsın. Kısacası, sen ilişki dünyasının İsviçre çakısı gibisin: Her duruma uygun bir çözümün var.",
+          "superGuc": [
+            "Açık İletişim Ustası: Ne istediğini, ne hissettiğini ve neye ihtiyacın olduğunu net bir şekilde, suçlamadan ifade edebilirsin. Bu, ilişkilerdeki sorunların %90'ını çözer.",
+            "Denge Virtüözü: \"Biz\" olmakla \"Ben\" kalmak arasındaki o hassas dengeyi mükemmel bir şekilde kurarsın. Ne kendini feda edersin, ne de partnerini ihmal edersin.",
+            "Güven Jeneratörü: Hem kendine hem de partnerine güvenirsin. Bu da kıskançlık, kontrol ve güvensizlik gibi zehirli duyguları limanından uzak tutar."
+          ],
+          "gelisim": [
+            "Bu Harikalığı Koruma Sanatı: Senin en büyük mücadelen, bu dengeyi kaybetmemek. Hayatın stresi veya partnerinin kendi bağlanma sorunları, bazen senin de ayarını bozabilir. Unutma, güvenli bağlanma bir varış noktası değil, sürekli devam eden bir yolculuktur.",
+            "\"Öğretmen\" Olma Tuzağı: Bu kadar sağlıklı bir stile sahip olduğun için, bazen farkında olmadan partnerine \"doğru olanı öğretmeye\" çalışabilirsin. Unutma, herkesin kendi yolculuğu var. Rehber ol, ama öğretmen olma."
+          ],
+          "ilkAdim": "Senin görevin basit Kaptan: Bu hafta, partnerinin yaptığı ve senin \"güvenli\" limanını daha da güzelleştiren bir şeyi fark et ve ona bunun için teşekkür et. \"Dün beni dinlemen bana ne kadar iyi geldi, biliyor musun?\" gibi. Bu, mevcut harikalığı pekiştirmenin en güzel yoludur."
+        }
+      }
+    }
+  ]
+}
+

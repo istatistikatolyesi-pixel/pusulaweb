@@ -1,0 +1,45 @@
+[
+  {
+    "id": 1,
+    "name": "Aşk Hayatı & İlişkiler",
+    "icon": "💕",
+    "description": "İlişkilerindeki bağlanma tarzını, iletişim stilini ve aşk pusulanı keşfet.",
+    "color": "from-pink-500 to-rose-600"
+  },
+  {
+    "id": 2,
+    "name": "Kariyer & Başarı",
+    "icon": "💼",
+    "description": "Kariyer yolculuğunda hangi tipisin? Başarı motivasyonunu ve iş yaşamı pusulanı öğren.",
+    "color": "from-blue-500 to-cyan-600"
+  },
+  {
+    "id": 3,
+    "name": "Kişisel Gelişim & Farkındalık",
+    "icon": "🌟",
+    "description": "Özsaygın, duygusal zekan ve kişisel pusulan hakkında derinlemesine bilgi edin.",
+    "color": "from-purple-500 to-indigo-600"
+  },
+  {
+    "id": 4,
+    "name": "Zihinsel Sağlık & Stres Yönetimi",
+    "icon": "🧘",
+    "description": "Stres kaynaklarını, kaygı seviyeni ve zihinsel sağlık pusulanı keşfet.",
+    "color": "from-green-500 to-emerald-600"
+  },
+  {
+    "id": 5,
+    "name": "Sosyal Hayat & İletişim",
+    "icon": "👥",
+    "description": "İletişim tarzın, empati gücün ve sosyal pusulan hakkında bilgi edin.",
+    "color": "from-orange-500 to-amber-600"
+  },
+  {
+    "id": 6,
+    "name": "Ebeveynlik Pusulası & Çocuk Gelişimi",
+    "icon": "👨‍👩‍👧‍👦",
+    "description": "Ebeveynlik stilin ve çocuğunun gelişim pusulasını keşfet.",
+    "color": "from-teal-500 to-cyan-600"
+  }
+]
+

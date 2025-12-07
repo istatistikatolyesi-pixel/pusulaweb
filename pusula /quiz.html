@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pusula — Sorular</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="data-ask-hayati.js" defer></script>
+  <script src="data-kariyer-basari.js" defer></script>
+  <script src="data-kisisel-gelisim.js" defer></script>
+  <script src="data-zihinsel-saglik.js" defer></script>
+  <script src="data-sosyal-hayat.js" defer></script>
+  <script src="data-ebeveynlik.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body data-page="quiz">
+  <header class="site-header only-brand">
+    <div class="brand small">
+      <a class="brand-link" href="scales.html">← Ölçekler</a>
+    </div>
+  </header>
+
+  <main class="container quiz-wrap fade-in">
+    <div class="quiz-head">
+      <h2 id="scaleTitle">Ölçek</h2>
+      <p id="scaleDesc" class="sub"></p>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div class="question-card">
+      <div id="questionText" class="question"></div>
+      <div class="options">
+        <button id="optA" class="btn option"></button>
+        <button id="optB" class="btn option"></button>
+        <button id="optC" class="btn option"></button>
+      </div>
+      <div class="quiz-actions">
+        <button id="prevBtn" class="btn ghost" disabled>Geri</button>
+        <button id="nextBtn" class="btn primary">İleri</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2025 Pusula</small>
+  </footer>
+</body>
+</html>
