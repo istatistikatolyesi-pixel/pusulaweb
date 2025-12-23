@@ -92,7 +92,7 @@ export async function POST(request: Request) {
         badge_id: badgeId,
         completed: true,
         progress: 100,
-      })
+      } as any)
       .select()
       .single();
 

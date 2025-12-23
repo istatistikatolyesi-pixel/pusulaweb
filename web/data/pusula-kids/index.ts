@@ -14,7 +14,7 @@ import kategori4Data from './data-kategori-4';
 import kategori5Data from './data-kategori-5';
 
 // Kategori ID'lerini eşleştir
-export const quizData: QuizData = {
+export const quizData = {
   'mizac-duygu-dunyasi': {
     id: 'mizac-duygu-dunyasi',
     ...kategori1Data,
@@ -35,7 +35,7 @@ export const quizData: QuizData = {
     id: 'davranis-duzenleme',
     ...kategori5Data,
   },
-} as QuizData;
+} as unknown as QuizData;
 
 // Kategorileri liste olarak da export et
 export const categories = Object.values(quizData);

@@ -3,61 +3,37 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { categories } from '@/data/pusula-kids';
 import { HoverableIcon, pusulaKidsCategoryIcons } from '@/lib/icons';
+import { ArrowLeft, ArrowRight, Sparkles, Home } from 'lucide-react';
 
 export default function PusulaKidsPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-blue-700 to-cyan-800 relative overflow-hidden">
-      {/* Arka Plan Dekoratif Elementler - Pusula Kids Renkleri */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{
-            x: [0, 100, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute top-20 left-10 w-72 h-72 bg-yellow-400/10 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            x: [0, -100, 0],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute bottom-20 right-10 w-96 h-96 bg-green-400/10 rounded-full blur-3xl"
-        />
-      </div>
+    <div 
+      className="min-h-screen relative overflow-hidden"
+      style={{
+        background: `radial-gradient(120% 120% at 20% 20%, #ffffff 0%, #f8f8f8 35%, #f0f0f0 70%, #e8e8e8 100%)`,
+      }}
+    >
 
-      {/* Header - Glassmorphism */}
+      {/* Header */}
       <motion.header
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/10 border-b border-white/20"
+        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/70 border-b border-gray-200/50 flex items-center"
       >
-        <button
+        <motion.button
           onClick={() => router.push('/')}
-          className="text-white/90 hover:text-white transition-colors flex items-center gap-2 text-sm md:text-base font-medium"
-          aria-label="Ana sayfaya dön"
+          whileHover={{ scale: 1.08, rotate: 6, x: -2 }}
+          whileTap={{ scale: 0.92 }}
+          className="p-2 rounded-full bg-white/70 border border-gray-200 shadow-sm text-gray-600 hover:text-amber-600 hover:border-amber-200"
+          aria-label="Ana Sayfa"
         >
-          <motion.span
-            animate={{ x: [0, -5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            ←
-          </motion.span>
-          <span>Ana Sayfa</span>
-        </button>
+          <Home className="w-5 h-5" />
+        </motion.button>
       </motion.header>
 
       <div className="relative z-10 container mx-auto px-4 py-6 md:py-12 max-w-7xl">
@@ -66,96 +42,137 @@ export default function PusulaKidsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-8 md:mb-12"
+          className="text-center mb-10 md:mb-14"
         >
-          <motion.h1
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="text-4xl md:text-6xl font-extrabold text-white mb-3 md:mb-4 tracking-tight"
+          {/* Logo */}
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
+            className="flex justify-center mb-6"
           >
-            Pusula Kids
-          </motion.h1>
-          <p className="text-base md:text-xl text-blue-100 max-w-2xl mx-auto px-4 leading-relaxed">
-            Çocuğunun dünyasını keşfetmek ister misin? 
-            <span className="block mt-2 text-yellow-300 font-semibold">
-              Onun dünyası, senin pusulan!
-            </span>
+            <motion.div
+              animate={{ scale: [1, 1.03, 1], rotate: [0, 2, -2, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Image
+                src="/pusula-kids-logo.png"
+                alt="Pusula Kids Logo"
+                width={160}
+                height={160}
+                className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-xl"
+                priority
+              />
+            </motion.div>
+          </motion.div>
+
+          <div className="inline-flex items-baseline justify-center gap-1 md:gap-1.5 mb-4">
+            {['P','u','s','u','l','a',' ','K','i','d','s'].map((char, idx) => (
+              <motion.span
+                key={`${char}-${idx}`}
+                className="text-4xl md:text-5xl lg:text-6xl font-extrabold bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 bg-clip-text text-transparent drop-shadow-sm"
+                initial={{ y: 16, opacity: 0, rotate: 8 }}
+                animate={{ y: 0, opacity: 1, rotate: 0 }}
+                transition={{ delay: 0.1 + idx * 0.04, type: 'spring', stiffness: 220, damping: 14 }}
+                whileHover={{ scale: 1.1, rotate: idx % 2 === 0 ? -8 : 8 }}
+              >
+                {char === ' ' ? '\u00A0' : char}
+              </motion.span>
+            ))}
+          </div>
+          <p className="text-base md:text-xl text-gray-600 max-w-3xl mx-auto px-4 leading-relaxed">
+            Pusula Kids, 3-6 yaş (anaokulu/kreş) çocukların mizacı, oyun ve iletişim becerileri, karakter-sorumluluk
+            gelişimi ve öz bakım alanlarını anlamaya yönelik testlerden oluşur. Ebeveyn ve eğitimcilere, çocuğun
+            dünyasını daha iyi tanımaları için bilimsel ama anlaşılır içgörüler sunar.
           </p>
+          <div className="flex items-center justify-center gap-2 mt-3 text-gray-500">
+            <Sparkles className="w-4 h-4 text-amber-500" />
+            <span className="text-sm font-medium">Her test sonrası somut gözlem ipuçları ve günlük hayata uygun öneriler.</span>
+          </div>
+
+          <div className="mt-6 max-w-4xl mx-auto">
+            <div className="bg-white/80 backdrop-blur rounded-2xl border border-amber-100 shadow-lg p-5 md:p-6 text-left">
+              <h2 className="text-lg md:text-xl font-semibold text-amber-700 mb-2">Bu sayfada ne bulacaksın?</h2>
+              <ul className="space-y-2 text-gray-600 leading-relaxed text-sm md:text-base list-disc pl-5">
+                <li>3-6 yaş grubuna özel 5 kategori; her biri 10 soruluk ölçeklerle zenginleştirilmiş.</li>
+                <li>Çocuğun güçlü yönleri, desteklenmesi gereken alanlar ve pratik öneriler.</li>
+                <li>Günlük rutinlere kolayca eklenebilen, sade ve uygulanabilir aksiyon adımları.</li>
+              </ul>
+            </div>
+          </div>
         </motion.div>
 
-        {/* Kategori Kartları - Glassmorphism */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
+        {/* Kategori Kartları - Sarı/Amber 3D Kutular */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-8">
           {categories.map((category, index) => {
             const categoryId = category.id || '';
             const iconData = pusulaKidsCategoryIcons[categoryId] || { 
-              icon: '👶🧭', 
-              colors: ['#6366F1', '#8B5CF6'], 
-              gradient: 'from-indigo-500 to-blue-500' 
+              iconName: 'Baby' as keyof typeof import('lucide-react'),
+              colors: ['#F59E0B', '#FBBF24'], 
+              gradient: 'from-amber-400 to-orange-500' 
             };
 
             return (
               <Link
                 key={categoryId}
                 href={`/pusula-kids/${categoryId}`}
-                className="block"
+                className="block group"
               >
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1, duration: 0.5 }}
-                  whileHover={{ scale: 1.02, y: -4 }}
+                  transition={{ delay: index * 0.08, duration: 0.5 }}
+                  whileHover={{ 
+                    scale: 1.03, 
+                    y: -8,
+                    rotateX: 3,
+                    rotateY: -3,
+                  }}
                   whileTap={{ scale: 0.98 }}
-                  className="h-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-5 md:p-6 cursor-pointer shadow-xl hover:shadow-2xl transition-all hover:bg-white/15 hover:border-white/30 relative overflow-hidden group"
+                  className="h-full bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 rounded-2xl p-6 md:p-7 cursor-pointer shadow-xl shadow-amber-500/25 relative overflow-hidden transform-gpu"
+                  style={{ transformStyle: 'preserve-3d' }}
                 >
-                  {/* Dekoratif Gradient Overlay - Kategori renklerine göre */}
-                  <motion.div 
-                    className={`absolute inset-0 bg-gradient-to-br ${iconData.gradient} opacity-0 group-hover:opacity-20 transition-opacity rounded-2xl`}
-                    animate={{
-                      opacity: [0, 0.1, 0],
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  />
+                  {/* Saydam overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10 rounded-2xl" />
+                  
+                  {/* Parlak üst kenar */}
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                  
+                  {/* 3D iç gölge */}
+                  <div className="absolute inset-0 rounded-2xl shadow-inner shadow-black/10" />
 
                   {/* İçerik */}
                   <div className="relative z-10">
-                    {/* Animasyonlu İkon */}
-                    <div className="mb-4">
-                      <HoverableIcon
-                        icon={iconData.icon}
-                        colors={iconData.colors}
-                        hoverColors={iconData.colors}
-                        gradient={iconData.gradient}
-                        size="md"
-                      />
+                    {/* İkon */}
+                    <div className="mb-5">
+                      <div className="w-14 h-14 bg-white/25 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                        <HoverableIcon
+                          iconName={iconData.iconName}
+                          colors={['#ffffff', '#ffffff']}
+                          hoverColors={['#ffffff', '#ffffff']}
+                          gradient={iconData.gradient}
+                          size="sm"
+                        />
+                      </div>
                     </div>
 
                     {/* Başlık */}
-                    <h2 className="text-lg md:text-xl font-bold text-white mb-2 md:mb-3 leading-tight group-hover:text-yellow-300 transition-colors">
+                    <h2 className="text-lg md:text-xl font-bold text-white mb-2 leading-tight drop-shadow-md">
                       {category.title}
                     </h2>
 
                     {/* Açıklama */}
-                    <p className="text-sm md:text-base text-blue-100/90 leading-relaxed mb-4 md:mb-5 line-clamp-3">
+                    <p className="text-sm md:text-base text-white/90 leading-relaxed mb-5 line-clamp-3">
                       {category.description}
                     </p>
 
                     {/* CTA */}
                     <motion.div
-                      className="inline-flex items-center gap-2 text-yellow-300 font-semibold text-sm md:text-base"
-                      whileHover={{ x: 5 }}
+                      className="inline-flex items-center gap-2 bg-white/25 backdrop-blur-sm text-white font-semibold text-sm px-4 py-2 rounded-lg border border-white/30 group-hover:bg-white/35 transition-all"
+                      whileHover={{ x: 4 }}
                     >
-                      <span>Keşfetmeye Başla</span>
-                      <motion.span
-                        animate={{ x: [0, 5, 0] }}
-                        transition={{ duration: 1.5, repeat: Infinity }}
-                      >
-                        →
-                      </motion.span>
+                      <span>Keşfet</span>
+                      <ArrowRight className="w-4 h-4" />
                     </motion.div>
                   </div>
                 </motion.div>
@@ -164,17 +181,16 @@ export default function PusulaKidsPage() {
           })}
         </div>
 
-        {/* Alt Bilgi */}
+        {/* Footer */}
         <motion.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="text-center text-blue-200/70 text-xs md:text-sm mt-8 pb-6"
+          className="text-center text-gray-400 text-sm mt-12 pb-6"
         >
-          <p>© {new Date().getFullYear()} Pusula Kids by İstatistik Atölyesi. Tüm Hakları Saklıdır.</p>
+          <p>© {new Date().getFullYear()} Pusula Kids by İstatistik Atölyesi</p>
         </motion.footer>
       </div>
     </div>
   );
 }
-

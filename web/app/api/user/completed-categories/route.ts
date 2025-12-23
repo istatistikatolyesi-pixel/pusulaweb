@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     }
 
     // Kategori ID'lerini benzersiz hale getir
-    const uniqueCategories = Array.from(new Set(data?.map(r => r.category_id) || []));
+    const uniqueCategories = Array.from(new Set((data as any)?.map((r: any) => r.category_id) || []));
 
     return NextResponse.json({ success: true, categories: uniqueCategories });
   } catch (error) {

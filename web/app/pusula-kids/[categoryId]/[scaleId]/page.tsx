@@ -3,9 +3,9 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getCategory, getScale } from '@/data/pusula-kids';
-import type { Scale, Question } from '@/types/quiz';
-import { AnimatedIcon, testIcons, pusulaKidsCategoryIcons } from '@/lib/icons';
+import { getScale } from '@/data/pusula-kids';
+import type { Scale } from '@/types/quiz';
+import { ArrowLeft, ChevronLeft, CheckCircle, Target } from 'lucide-react';
 
 interface Answer {
   questionIndex: number;
@@ -38,7 +38,6 @@ export default function PusulaKidsQuizPage() {
     }
   }, [categoryId, scaleId, router]);
 
-  // Soru değiştiğinde, o sorunun cevabını kontrol et
   useEffect(() => {
     if (scale && currentQuestionIndex >= 0) {
       const existingAnswer = answers.find((a) => a.questionIndex === currentQuestionIndex);
@@ -55,7 +54,6 @@ export default function PusulaKidsQuizPage() {
     setSelectedOption(option);
     setIsTransitioning(true);
 
-    // Cevabı kaydet
     const newAnswer: Answer = {
       questionIndex: currentQuestionIndex,
       selectedOption: option,
@@ -73,14 +71,12 @@ export default function PusulaKidsQuizPage() {
       return updated;
     });
 
-    // Son soru değilse, 500ms sonra bir sonraki soruya geç
     setTimeout(() => {
       if (currentQuestionIndex < scale.questions.length - 1) {
         setCurrentQuestionIndex((prev) => prev + 1);
         setSelectedOption(null);
         setIsTransitioning(false);
       } else {
-        // Son soruda, butonu göstermek için transition'i bitir
         setIsTransitioning(false);
       }
     }, 500);
@@ -92,7 +88,6 @@ export default function PusulaKidsQuizPage() {
       setTimeout(() => {
         const prevIndex = currentQuestionIndex - 1;
         setCurrentQuestionIndex(prevIndex);
-        // Önceki sorunun cevabını göster
         const prevAnswer = answers.find((a) => a.questionIndex === prevIndex);
         setSelectedOption(prevAnswer?.selectedOption || null);
         setIsTransitioning(false);
@@ -103,10 +98,8 @@ export default function PusulaKidsQuizPage() {
   const handleShowResults = () => {
     if (!scale) return;
 
-    // Toplam puanı hesapla
     const totalScore = answers.reduce((sum, answer) => sum + answer.score, 0);
 
-    // Sonuç kategorisini belirle
     let resultCategory: 'high' | 'medium' | 'low' = 'low';
     if (totalScore >= scale.pointRanges.high) {
       resultCategory = 'high';
@@ -114,17 +107,16 @@ export default function PusulaKidsQuizPage() {
       resultCategory = 'medium';
     }
 
-    // Sonuç sayfasına yönlendir (loading sayfası üzerinden)
     router.push(`/pusula-kids/${categoryId}/${scaleId}/loading?score=${totalScore}&category=${resultCategory}`);
   };
 
   if (loading || !scale) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-blue-700 to-cyan-800 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)` }}>
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full"
+          className="w-12 h-12 border-4 border-gray-200 border-t-amber-500 rounded-full"
         />
       </div>
     );
@@ -134,116 +126,70 @@ export default function PusulaKidsQuizPage() {
   const progress = ((currentQuestionIndex + 1) / scale.questions.length) * 100;
   const isLastQuestion = currentQuestionIndex === scale.questions.length - 1;
   
-  // Son soru cevaplandığında ve tüm sorular cevaplanmışsa butonu göster
   const currentAnswer = answers.find((a) => a.questionIndex === currentQuestionIndex);
   const allQuestionsAnswered = answers.length === scale.questions.length;
   const showResultsButton = isLastQuestion && currentAnswer !== undefined && allQuestionsAnswered;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-blue-700 to-cyan-800 relative overflow-hidden">
-      {/* Arka Plan Dekoratif Elementler - Pusula Kids Renkleri */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{
-            x: [0, 100, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute top-20 left-10 w-72 h-72 bg-yellow-400/10 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            x: [0, -100, 0],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute bottom-20 right-10 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl"
-        />
-      </div>
+    <div 
+      className="min-h-screen relative overflow-hidden"
+      style={{
+        background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)`,
+      }}
+    >
 
-      {/* Header - Glassmorphism */}
+      {/* Header */}
       <motion.header
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/10 border-b border-white/20"
+        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/70 border-b border-gray-200/50"
       >
-        <button
+        <motion.button
           onClick={() => router.push(`/pusula-kids/${categoryId}`)}
-          className="text-white/90 hover:text-white transition-colors flex items-center gap-2 text-sm md:text-base font-medium"
-          aria-label="Geri dön"
+          whileHover={{ x: -4 }}
+          whileTap={{ scale: 0.98 }}
+          className="text-gray-600 hover:text-amber-600 transition-colors flex items-center gap-2 text-sm md:text-base font-medium"
         >
-          <motion.span
-            animate={{ x: [0, -5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            ←
-          </motion.span>
+          <ArrowLeft className="w-4 h-4" />
           <span>Geri</span>
-        </button>
+        </motion.button>
       </motion.header>
 
       <div className="relative z-10 container mx-auto px-4 py-6 md:py-8 max-w-4xl">
-        {/* Başlık ve İkon */}
+        {/* Başlık */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-6 md:mb-8"
         >
-          {/* Test İkonu */}
-          <div className="flex justify-center mb-4">
-            {(() => {
-              const testIconData = testIcons[scaleId] || { 
-                icon: '📊', 
-                colors: ['#6366F1', '#8B5CF6'] 
-              };
-              const categoryIconData = pusulaKidsCategoryIcons[categoryId] || { gradient: 'from-indigo-500 to-blue-500' };
-              return (
-                <AnimatedIcon
-                  icon={testIconData.icon}
-                  colors={testIconData.colors}
-                  gradient={categoryIconData.gradient}
-                  size="md"
-                />
-              );
-            })()}
-          </div>
-          
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2 px-4">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-2 px-4">
             {scale.title}
           </h1>
-          <p className="text-sm md:text-base text-blue-100/80">
+          <p className="text-sm text-gray-500">
             Soru {currentQuestionIndex + 1} / {scale.questions.length}
           </p>
         </motion.div>
 
-        {/* İlerleme Çubuğu - Oyunlaştırılmış */}
+        {/* İlerleme Çubuğu */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="mb-6 md:mb-8"
         >
-          <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-full h-3 md:h-4 overflow-hidden shadow-lg">
+          <div className="bg-amber-100 rounded-full h-3 overflow-hidden shadow-inner">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="h-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 rounded-full shadow-lg"
+              className="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full"
             />
           </div>
-          <p className="text-xs md:text-sm text-blue-100/70 text-center mt-2">
+          <p className="text-xs text-gray-400 text-center mt-2">
             %{Math.round(progress)} tamamlandı
           </p>
         </motion.div>
 
-        {/* Soru Kartı - Glassmorphism */}
+        {/* Soru Kartı - 3D Sarı Kutu */}
         <AnimatePresence mode="wait">
           <motion.div
             key={currentQuestionIndex}
@@ -251,76 +197,85 @@ export default function PusulaKidsQuizPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 md:p-8 shadow-2xl mb-6"
+            className="bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 rounded-2xl p-6 md:p-8 shadow-2xl shadow-amber-500/30 mb-6 relative overflow-hidden"
           >
-            {/* Soru */}
-            <h2 className="text-lg md:text-xl font-bold text-white mb-6 md:mb-8 leading-relaxed">
-              {currentQuestion.text}
-            </h2>
+            {/* Saydam overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10 rounded-2xl" />
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+            
+            <div className="relative z-10">
+              {/* Soru */}
+              <h2 className="text-base md:text-lg font-semibold text-white mb-6 md:mb-8 leading-relaxed drop-shadow-md">
+                {currentQuestion.text}
+              </h2>
 
-            {/* Seçenekler */}
-            <div className="space-y-3 md:space-y-4">
-              {(['A', 'B', 'C'] as const).map((option) => {
-                const isSelected = selectedOption === option;
-                const optionText = currentQuestion.options[option];
+              {/* Seçenekler */}
+              <div className="space-y-3">
+                {(['A', 'B', 'C'] as const).map((option) => {
+                  const isSelected = selectedOption === option;
+                  const optionText = currentQuestion.options[option];
 
-                return (
-                  <motion.button
-                    key={option}
-                    onClick={() => handleOptionSelect(option)}
-                    disabled={isTransitioning || isSelected}
-                    whileHover={!isSelected && !isTransitioning ? { scale: 1.02, x: 5 } : {}}
-                    whileTap={!isSelected ? { scale: 0.98 } : {}}
-                    className={`w-full text-left backdrop-blur-lg rounded-xl p-4 md:p-5 border-2 transition-all ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-amber-400/30 to-yellow-400/30 border-amber-300 shadow-lg'
-                        : 'bg-white/5 border-white/20 hover:bg-white/10 hover:border-white/30'
-                    } ${isTransitioning ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                  >
-                    <div className="flex items-start gap-3 md:gap-4">
-                      <div
-                        className={`flex-shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-sm md:text-base ${
-                          isSelected
-                            ? 'bg-gradient-to-r from-amber-400 to-yellow-400 text-gray-900'
-                            : 'bg-white/20 text-white'
-                        }`}
-                      >
-                        {option}
-                      </div>
-                      <p className="flex-1 text-white text-sm md:text-base leading-relaxed">
-                        {optionText}
-                      </p>
-                      {isSelected && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="text-amber-400 text-xl"
+                  return (
+                    <motion.button
+                      key={option}
+                      onClick={() => handleOptionSelect(option)}
+                      disabled={isTransitioning || isSelected}
+                      whileHover={!isSelected && !isTransitioning ? { scale: 1.01, x: 4 } : {}}
+                      whileTap={!isSelected ? { scale: 0.99 } : {}}
+                      className={`w-full text-left rounded-xl p-4 border-2 transition-all ${
+                        isSelected
+                          ? 'bg-white text-amber-600 border-white shadow-lg'
+                          : 'bg-white/15 backdrop-blur-sm text-white border-white/30 hover:bg-white/25 hover:border-white/50'
+                      } ${isTransitioning ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
+                            isSelected
+                              ? 'bg-amber-100 text-amber-600'
+                              : 'bg-white/25 text-white'
+                          }`}
                         >
-                          ✓
-                        </motion.div>
-                      )}
-                    </div>
-                  </motion.button>
-                );
-              })}
+                          {option}
+                        </div>
+                        <p className={`flex-1 text-sm md:text-base leading-relaxed pt-1 ${
+                          isSelected ? 'text-amber-700' : 'text-white/95'
+                        }`}>
+                          {optionText}
+                        </p>
+                        {isSelected && (
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="flex-shrink-0"
+                          >
+                            <CheckCircle className="w-5 h-5 text-amber-500" />
+                          </motion.div>
+                        )}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigasyon Butonları */}
+        {/* Navigasyon */}
         <div className="flex justify-between items-center gap-4">
           <motion.button
             onClick={handlePrevious}
             disabled={currentQuestionIndex === 0 || isTransitioning}
-            whileHover={currentQuestionIndex > 0 ? { x: -5 } : {}}
-            whileTap={currentQuestionIndex > 0 ? { scale: 0.95 } : {}}
-            className={`px-6 py-3 rounded-full font-semibold text-sm md:text-base transition-all ${
+            whileHover={currentQuestionIndex > 0 ? { x: -4 } : {}}
+            whileTap={currentQuestionIndex > 0 ? { scale: 0.98 } : {}}
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium text-sm transition-all ${
               currentQuestionIndex === 0 || isTransitioning
-                ? 'bg-white/5 text-white/30 cursor-not-allowed'
-                : 'backdrop-blur-xl bg-white/10 border border-white/20 text-white hover:bg-white/15'
+                ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                : 'bg-white text-gray-600 hover:text-amber-600 shadow-lg hover:shadow-xl border border-gray-200'
             }`}
           >
-            ← Geri
+            <ChevronLeft className="w-4 h-4" />
+            <span>Geri</span>
           </motion.button>
 
           {showResultsButton && (
@@ -328,11 +283,12 @@ export default function PusulaKidsQuizPage() {
               onClick={handleShowResults}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-amber-400 to-yellow-400 text-gray-900 font-bold rounded-full shadow-xl hover:shadow-2xl text-sm md:text-base"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-bold rounded-xl shadow-xl shadow-amber-500/30 hover:shadow-amber-500/50 transition-all text-sm md:text-base"
             >
-              Sonuçları Gör 🎯
+              <Target className="w-4 h-4" />
+              <span>Sonuçları Gör</span>
             </motion.button>
           )}
         </div>
@@ -340,4 +296,3 @@ export default function PusulaKidsQuizPage() {
     </div>
   );
 }
-

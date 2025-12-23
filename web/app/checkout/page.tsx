@@ -69,7 +69,7 @@ export default function CheckoutPage() {
       // Stripe Checkout'a yönlendir
       const stripe = await stripePromise;
       if (stripe) {
-        const { error: stripeError } = await stripe.redirectToCheckout({
+        const { error: stripeError } = await (stripe as any).redirectToCheckout({
           sessionId,
         });
 

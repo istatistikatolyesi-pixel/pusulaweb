@@ -16,7 +16,12 @@ export interface Question {
 
 export interface ScaleResult {
   title: string;
-  content: string;
+  content: string; // Kısa içerik (backward compatibility için)
+  categoryTitle?: string; // Kategori Başlığınız
+  detailedContent?: string; // Genel Değerlendirme (detaylı)
+  superPowers?: string[]; // Gizli Süper Güçleriniz / Süper Güçleriniz
+  developmentAreas?: string[]; // Gelişim Alanları & Pratik Tavsiyeler
+  actionStep?: string; // Harekete Geçirici İlk Adım
 }
 
 export interface ScaleResults {
