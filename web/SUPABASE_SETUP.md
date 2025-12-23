@@ -74,6 +74,48 @@ CREATE INDEX idx_payments_stripe_id ON payments(stripe_payment_id);
 CREATE INDEX idx_payments_status ON payments(status);
 ```
 
+### 4. `user_badges` Tablosu (Rozet Sistemi)
+
+```sql
+CREATE TABLE user_badges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id TEXT NOT NULL,
+  badge_id TEXT NOT NULL,
+  earned_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  progress INTEGER DEFAULT 0, -- Rozet için ilerleme yüzdesi
+  completed BOOLEAN DEFAULT false,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(user_id, badge_id)
+);
+
+-- Indexes
+CREATE INDEX idx_user_badges_user_id ON user_badges(user_id);
+CREATE INDEX idx_user_badges_badge_id ON user_badges(badge_id);
+CREATE INDEX idx_user_badges_earned_at ON user_badges(earned_at DESC);
+```
+
+### 5. `user_streaks` Tablosu (Streak Sistemi)
+
+```sql
+CREATE TABLE user_streaks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id TEXT NOT NULL UNIQUE,
+  current_streak INTEGER DEFAULT 0,
+  longest_streak INTEGER DEFAULT 0,
+  last_activity_date DATE,
+  streak_freeze_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Index
+CREATE INDEX idx_user_streaks_user_id ON user_streaks(user_id);
+
+-- Updated_at trigger
+CREATE TRIGGER update_user_streaks_updated_at BEFORE UPDATE ON user_streaks
+FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+```
+
 ## 🔐 Row Level Security (RLS) Politikaları
 
 ### user_profiles RLS

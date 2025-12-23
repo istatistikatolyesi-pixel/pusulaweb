@@ -23,7 +23,12 @@ export default function ResultPage() {
   const [loading, setLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [resultSaved, setResultSaved] = useState(false);
+  const [newBadges, setNewBadges] = useState<Badge[]>([]);
+  const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
   const resultCardRef = useRef<HTMLDivElement>(null);
+  const shareCardRef = useRef<HTMLDivElement>(null);
 
   const totalScore = scoreParam ? parseInt(scoreParam, 10) : 0;
   const resultCategory = (categoryParam as 'high' | 'medium' | 'low') || 'low';
@@ -41,12 +46,114 @@ export default function ResultPage() {
     }
   }, [categoryId, scaleId, resultCategory, router]);
 
-  // Kullanıcı giriş yaptıysa sonucu kaydet
+  // Kullanıcı giriş yaptıysa sonucu kaydet ve rozet kontrolü yap
   useEffect(() => {
     if (isLoaded && user && scale && result && !resultSaved) {
       saveResultToDatabase();
     }
   }, [isLoaded, user, scale, result, resultSaved]);
+
+  // Sonuç kaydedildikten sonra rozet kontrolü yap
+  useEffect(() => {
+    if (resultSaved && user && scale && categoryId) {
+      checkBadges();
+    }
+  }, [resultSaved, user, scale, categoryId]);
+
+  // Rozet kontrolü
+  const checkBadges = async () => {
+    if (!user || !scale || !categoryId) return;
+
+    try {
+      // 1. Test-spesifik rozeti kontrol et ve kazan
+      const testBadge = getTestBadge(categoryId, scaleId);
+      if (testBadge) {
+        // Bu test için rozet var mı kontrol et
+        const badgeCheckResponse = await fetch(`/api/user/badges?userId=${user.id}`);
+        const badgeCheckData = await badgeCheckResponse.json();
+        const hasTestBadge = badgeCheckData.success && badgeCheckData.badges?.some(
+          (b: any) => b.badge_id === testBadge.id
+        );
+
+        if (!hasTestBadge) {
+          // Test rozetini kaydet
+          await fetch('/api/user/badges', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ badgeId: testBadge.id }),
+          });
+
+          // Rozet modalını göster
+          setNewBadges([{
+            id: testBadge.id,
+            name: testBadge.name,
+            description: testBadge.description,
+            icon: testBadge.icon,
+            category: 'discovery' as const,
+            requirement: { type: 'special' as const, value: 'test_complete' },
+            rarity: 'common' as const,
+            color: testBadge.color,
+            gradient: testBadge.gradient,
+          }]);
+          setCurrentBadgeIndex(0);
+          setShowBadgeModal(true);
+          setShowConfetti(true);
+          return; // Test rozeti gösterildi, diğer kontrolleri atla
+        }
+      }
+
+      // 2. Genel rozetleri kontrol et (test sayısı, kategori tamamlama vb.)
+      const response = await fetch(`/api/user/test-count?userId=${user.id}`);
+      const data = await response.json();
+      const testCount = data.count || 0;
+
+      const categoriesResponse = await fetch(`/api/user/completed-categories?userId=${user.id}`);
+      const categoriesData = await categoriesResponse.json();
+      const completedCategories = categoriesData.categories || [];
+
+      const badges = await checkAndAwardBadges({
+        userId: user.id,
+        testCount: testCount + 1,
+        completedCategories,
+        currentStreak: 0,
+        allTestsCompleted: false,
+        categoryId,
+      });
+
+      if (badges.length > 0) {
+        setNewBadges(badges);
+        setCurrentBadgeIndex(0);
+        setShowBadgeModal(true);
+        setShowConfetti(true);
+        
+        await fetch('/api/user/badges', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ badgeId: badges[0].id }),
+        });
+      }
+    } catch (error) {
+      console.error('Rozet kontrolü hatası:', error);
+    }
+  };
+
+  // Bir sonraki rozeti göster
+  const handleNextBadge = async () => {
+    if (currentBadgeIndex < newBadges.length - 1) {
+      setCurrentBadgeIndex(prev => prev + 1);
+      
+      // Yeni rozeti kaydet
+      const nextBadge = newBadges[currentBadgeIndex + 1];
+      await fetch('/api/user/badges', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ badgeId: nextBadge.id }),
+      });
+    } else {
+      setShowBadgeModal(false);
+      setShowConfetti(false);
+    }
+  };
 
   const saveResultToDatabase = async () => {
     if (!user || !scale || !result) return;
@@ -76,23 +183,45 @@ export default function ResultPage() {
   };
 
   const handleShare = async () => {
-    if (!result || !scale) return;
+    if (!result || !scale || !shareCardRef.current) return;
 
-    const shareText = `Pusula Sonucum: ${result.title}\n\n${scale.title} değerlendirmesinden aldığım sonuç: ${result.title}`;
-    const shareUrl = window.location.href;
+    try {
+      // Instagram Story formatında (1080x1920) görsel oluştur
+      const canvas = await html2canvas(shareCardRef.current, {
+        backgroundColor: '#6366F1',
+        scale: 3,
+        width: 1080,
+        height: 1920,
+        useCORS: true,
+      });
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Pusula Sonucum',
-          text: shareText,
-          url: shareUrl,
-        });
-      } catch (err) {
-        console.log('Paylaşım iptal edildi');
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((blob) => resolve(blob!), 'image/png');
+      });
+
+      const file = new File([blob], 'pusula-sonuc.png', { type: 'image/png' });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'Pusula Sonucum',
+            text: `Pusula Sonucum: ${result.title}`,
+            files: [file],
+          });
+        } catch (err: any) {
+          if (err.name !== 'AbortError') {
+            // Fallback: Görseli indir
+            await handleDownloadImage(canvas);
+          }
+        }
+      } else {
+        // Fallback: Görseli indir
+        await handleDownloadImage(canvas);
       }
-    } else {
-      // Fallback: URL'yi kopyala
+    } catch (error) {
+      console.error('Paylaşım hatası:', error);
+      // Basit metin paylaşımı
+      const shareUrl = window.location.href;
       await navigator.clipboard.writeText(shareUrl);
       alert('Sonuç linki kopyalandı!');
     }
@@ -121,6 +250,15 @@ export default function ResultPage() {
     }
   };
 
+  const handleDownloadImage = async (canvas: HTMLCanvasElement) => {
+    const link = document.createElement('a');
+    link.download = `pusula-sonuc-story-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+
+  const shareCardRef = useRef<HTMLDivElement>(null);
+
   // Puan yüzdesini hesapla (maksimum puan: 10 soru x 3 puan = 30)
   const maxScore = scale ? scale.questions.length * 3 : 30;
   const scorePercentage = (totalScore / maxScore) * 100;
@@ -139,6 +277,15 @@ export default function ResultPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 relative overflow-hidden py-8 md:py-12 px-4">
+      {/* Konfeti ve Rozet Modal */}
+      <ConfettiEffect active={showConfetti} recycle={false} duration={5000} />
+      {showBadgeModal && newBadges[currentBadgeIndex] && (
+        <BadgeModal
+          badge={newBadges[currentBadgeIndex]}
+          onClose={handleNextBadge}
+        />
+      )}
+
       {/* Arka Plan Dekoratif Elementler */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
@@ -187,6 +334,55 @@ export default function ResultPage() {
             </div>
           </div>
         </motion.header>
+
+        {/* Instagram Story Paylaşım Kartı - Gizli */}
+        <div className="fixed -left-[9999px] top-0 pointer-events-none">
+          <div
+            ref={shareCardRef}
+            className="w-[1080px] h-[1920px] bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 flex flex-col items-center justify-center p-16 text-white relative overflow-hidden"
+          >
+            {/* Dekoratif Elementler */}
+            <div className="absolute inset-0 overflow-hidden">
+              <div className="absolute top-40 left-40 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl" />
+              <div className="absolute bottom-40 right-40 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl" />
+            </div>
+
+            <div className="relative z-10 text-center">
+              {/* Logo/İkon */}
+              <div className="text-9xl mb-12">🧭</div>
+
+              {/* Badge */}
+              <div className="inline-block bg-gradient-to-r from-yellow-400 to-amber-400 text-gray-900 text-2xl font-bold px-8 py-3 rounded-full mb-12">
+                PUSULA SONUCU
+              </div>
+
+              {/* Başlık */}
+              <h1 className="text-7xl font-extrabold mb-16 leading-tight">
+                {result?.title}
+              </h1>
+
+              {/* Test Adı */}
+              <p className="text-3xl text-purple-200 mb-12">
+                {scale?.title}
+              </p>
+
+              {/* Puan */}
+              <div className="mb-16">
+                <div className="text-9xl font-bold mb-4">
+                  {totalScore}
+                </div>
+                <div className="text-4xl text-purple-200">
+                  / {maxScore}
+                </div>
+              </div>
+
+              {/* Alt Logo */}
+              <div className="mt-16 text-2xl text-purple-200">
+                pusula.app
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Sonuç Kartı - İndirilebilir */}
         <motion.div
@@ -299,9 +495,10 @@ export default function ResultPage() {
                 onClick={handleShare}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-full shadow-xl hover:shadow-2xl text-sm md:text-base"
+                className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-full shadow-xl hover:shadow-2xl text-sm md:text-base flex items-center gap-2 justify-center"
               >
-                📱 Paylaş
+                <span>📱</span>
+                <span>Instagram Story Olarak Paylaş</span>
               </motion.button>
               <motion.button
                 onClick={handleDownload}

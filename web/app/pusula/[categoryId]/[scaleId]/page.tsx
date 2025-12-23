@@ -3,9 +3,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useUser } from '@clerk/nextjs';
 import { getCategory, getScale } from '@/data/pusula';
 import type { Scale, Question } from '@/types/quiz';
 import { AnimatedIcon, testIcons, pusulaCategoryIcons } from '@/lib/icons';
+import { ConfettiEffect } from '@/components/Confetti';
+import { playSuccessSound, playClickSound } from '@/lib/animations';
 
 interface Answer {
   questionIndex: number;
@@ -25,6 +28,8 @@ export default function QuizPage() {
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [lastCorrectAnswer, setLastCorrectAnswer] = useState(false);
 
   useEffect(() => {
     if (categoryId && scaleId) {
@@ -49,11 +54,19 @@ export default function QuizPage() {
   const handleOptionSelect = (option: 'A' | 'B' | 'C') => {
     if (!scale || isTransitioning) return;
 
+    // Tıklama sesi
+    playClickSound();
+
     const currentQuestion = scale.questions[currentQuestionIndex];
     const score = currentQuestion.scores[option];
 
     setSelectedOption(option);
     setIsTransitioning(true);
+
+    // Pozitif geri bildirim - başarı sesi
+    setTimeout(() => {
+      playSuccessSound();
+    }, 100);
 
     // Cevabı kaydet
     const newAnswer: Answer = {
@@ -80,7 +93,8 @@ export default function QuizPage() {
         setSelectedOption(null);
         setIsTransitioning(false);
       } else {
-        // Son soruda, butonu göstermek için transition'i bitir
+        // Son soruda, konfeti göster ve butonu göster
+        setShowConfetti(true);
         setIsTransitioning(false);
       }
     }, 500);
@@ -141,6 +155,9 @@ export default function QuizPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 relative overflow-hidden">
+      {/* Konfeti Animasyonu */}
+      <ConfettiEffect active={showConfetti} recycle={false} duration={3000} />
+      
       {/* Arka Plan Dekoratif Elementler */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div

@@ -18,6 +18,16 @@ export interface Database {
         Insert: Omit<Payment, 'id' | 'created_at'>;
         Update: Partial<Omit<Payment, 'id' | 'created_at'>>;
       };
+      user_badges: {
+        Row: UserBadge;
+        Insert: Omit<UserBadge, 'id' | 'created_at' | 'earned_at'>;
+        Update: Partial<Omit<UserBadge, 'id' | 'created_at'>>;
+      };
+      user_streaks: {
+        Row: UserStreak;
+        Insert: Omit<UserStreak, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<UserStreak, 'id' | 'created_at' | 'updated_at'>>;
+      };
     };
   };
 }
@@ -54,6 +64,27 @@ export interface Payment {
   currency: string;
   status: 'pending' | 'completed' | 'failed';
   created_at: string;
+}
+
+export interface UserBadge {
+  id: string;
+  user_id: string;
+  badge_id: string;
+  earned_at: string;
+  progress: number;
+  completed: boolean;
+  created_at: string;
+}
+
+export interface UserStreak {
+  id: string;
+  user_id: string;
+  current_streak: number;
+  longest_streak: number;
+  last_activity_date: string | null;
+  streak_freeze_count: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface TestProgress {
