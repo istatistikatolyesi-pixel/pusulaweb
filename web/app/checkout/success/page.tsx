@@ -8,11 +8,12 @@ import { useEffect, useState } from 'react';
 export default function CheckoutSuccessPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const sessionId = searchParams.get('session_id');
+  const token = searchParams.get('token');
+  const status = searchParams.get('status');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (sessionId) {
+    if (token && status === 'success') {
       // Kısa bir süre bekle (webhook'un işlemesi için)
       setTimeout(() => {
         setLoading(false);
@@ -20,7 +21,7 @@ export default function CheckoutSuccessPage() {
     } else {
       router.push('/dashboard');
     }
-  }, [sessionId, router]);
+  }, [token, status, router]);
 
   if (loading) {
     return (
@@ -60,10 +61,10 @@ export default function CheckoutSuccessPage() {
             href="/dashboard"
             className="block w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-4 px-8 rounded-full hover:from-purple-700 hover:to-indigo-700 transition-all"
           >
-            Dashboard'a Git →
+            Dashboard&apos;a Git →
           </Link>
           <Link
-            href="/dashboard/available-tests"
+            href="/pusula"
             className="block w-full backdrop-blur-xl bg-white/10 border border-white/20 text-white font-bold py-4 px-8 rounded-full hover:bg-white/15 transition-all"
           >
             Testleri Keşfet →
@@ -73,4 +74,3 @@ export default function CheckoutSuccessPage() {
     </div>
   );
 }
-

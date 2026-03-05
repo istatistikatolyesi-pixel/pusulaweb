@@ -3,26 +3,38 @@
 import { motion } from 'framer-motion';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
-import { getScale } from '@/data/pusula-kids';
+import { getScale, categories } from '@/data/pusula-kids';
 import type { Scale, ScaleResult } from '@/types/quiz';
+import type { Badge } from '@/types/badges';
 import html2canvas from 'html2canvas';
-import { 
-  ArrowLeft, 
-  Download, 
-  Share2, 
-  Trophy, 
-  Sparkles, 
+import { BadgeModal } from '@/components/BadgeModal';
+import { ConfettiEffect } from '@/components/Confetti';
+import JourneyProgressCard from '@/components/journey/JourneyProgressCard';
+import CategoryCelebrationOverlay from '@/components/journey/CategoryCelebrationOverlay';
+import JourneyCompletionScreen from '@/components/journey/JourneyCompletionScreen';
+import { useUser } from '@clerk/nextjs';
+import { checkPremiumStatus } from '@/lib/premium';
+import {
+  ArrowLeft,
+  Download,
+  Share2,
+  Trophy,
+  Sparkles,
   Lightbulb,
   TrendingUp,
   Rocket,
   Star,
-  Zap
+  Zap,
+  ArrowRight,
+  Lock,
 } from 'lucide-react';
 
 export default function PusulaKidsResultPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
+  const { user, isLoaded } = useUser();
+
   const categoryId = params?.categoryId as string;
   const scaleId = params?.scaleId as string;
   const scoreParam = searchParams?.get('score');
@@ -32,6 +44,15 @@ export default function PusulaKidsResultPage() {
   const [result, setResult] = useState<ScaleResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [pendingBadges, setPendingBadges] = useState<Badge[]>([]);
+  const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [isPremium, setIsPremium] = useState(true);
+  const [nextScale, setNextScale] = useState<{ id: string; title: string } | null>(null);
+  const [showCategoryCelebration, setShowCategoryCelebration] = useState(false);
+  const [showJourneyCompletion, setShowJourneyCompletion] = useState(false);
+
   const resultCardRef = useRef<HTMLDivElement>(null);
 
   const totalScore = scoreParam ? parseInt(scoreParam, 10) : 0;
@@ -47,8 +68,62 @@ export default function PusulaKidsResultPage() {
         router.push(`/pusula-kids/${categoryId}`);
       }
       setLoading(false);
+
+      // Sonraki testi bul
+      const cat = categories.find((c) => c.id === categoryId);
+      if (cat && cat.scales) {
+        const currentIdx = cat.scales.findIndex((s) => s.id === scaleId);
+        if (currentIdx >= 0 && currentIdx < cat.scales.length - 1) {
+          setNextScale({ id: cat.scales[currentIdx + 1].id, title: cat.scales[currentIdx + 1].title });
+        }
+      }
     }
   }, [categoryId, scaleId, resultCategory, router]);
+
+  // Bekleyen rozetleri ve konfeti
+  useEffect(() => {
+    setShowConfetti(true);
+    const stored = localStorage.getItem('pendingBadges');
+    if (stored) {
+      try {
+        const badges: Badge[] = JSON.parse(stored);
+        if (badges.length > 0) {
+          setPendingBadges(badges);
+          setTimeout(() => setShowBadgeModal(true), 1200);
+        }
+        localStorage.removeItem('pendingBadges');
+      } catch {
+        localStorage.removeItem('pendingBadges');
+      }
+    }
+
+    // Kategori tamamlama kutlaması
+    const completedCat = localStorage.getItem('categoryCompleted');
+    if (completedCat === categoryId) {
+      localStorage.removeItem('categoryCompleted');
+      setTimeout(() => setShowCategoryCelebration(true), stored ? 3000 : 1500);
+    }
+
+    // Tüm yolculuk tamamlama kutlaması
+    const journeyDone = localStorage.getItem('journeyCompleted');
+    if (journeyDone === 'kids') {
+      localStorage.removeItem('journeyCompleted');
+      setTimeout(() => setShowJourneyCompletion(true), completedCat ? 8000 : stored ? 4000 : 2000);
+    }
+  }, [categoryId]);
+
+  // Premium durumu
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!user) { setIsPremium(false); return; }
+    checkPremiumStatus(user.id).then(setIsPremium);
+  }, [isLoaded, user]);
+
+  const handleCloseBadge = () => {
+    const nextIndex = currentBadgeIndex + 1;
+    if (nextIndex < pendingBadges.length) setCurrentBadgeIndex(nextIndex);
+    else setShowBadgeModal(false);
+  };
 
   const handleShare = async () => {
     if (!result || !scale) return;
@@ -111,12 +186,39 @@ export default function PusulaKidsResultPage() {
   }
 
   return (
-    <div 
+    <div
       className="min-h-screen relative overflow-hidden py-8 md:py-12 px-4"
       style={{
         background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)`,
       }}
     >
+      {/* Konfeti */}
+      <ConfettiEffect active={showConfetti} recycle={false} duration={3000} />
+
+      {/* Rozet Modalı */}
+      {showBadgeModal && pendingBadges[currentBadgeIndex] && (
+        <BadgeModal badge={pendingBadges[currentBadgeIndex]} onClose={handleCloseBadge} />
+      )}
+
+      {/* Kategori Tamamlama Kutlaması */}
+      {showCategoryCelebration && (
+        <CategoryCelebrationOverlay
+          categoryName={categories.find(c => c.id === categoryId)?.title || categoryId}
+          categoryIcon={
+            { 'mizac-duygu-dunyasi': '🎭', 'sosyal-oyun-becerileri': '🎮', 'ogrenme-zeka-gelisim': '📚', 'baglanma-ebeveynlik': '🤗', 'davranis-duzenleme': '🎯' }[categoryId] || '🧭'
+          }
+          variant="kids"
+          onClose={() => setShowCategoryCelebration(false)}
+        />
+      )}
+
+      {/* Tüm Yolculuk Tamamlama Ekranı */}
+      {showJourneyCompletion && (
+        <JourneyCompletionScreen
+          variant="kids"
+          onClose={() => setShowJourneyCompletion(false)}
+        />
+      )}
 
       <div className="relative z-10 container mx-auto max-w-4xl">
         {/* Header */}
@@ -339,8 +441,8 @@ export default function PusulaKidsResultPage() {
               </motion.div>
             )}
 
-            {/* Harekete Geçirici Adım - Yeşil Kutu */}
-            {result.actionStep && (
+            {/* Sonraki Önerilen Test */}
+            {nextScale && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -348,12 +450,64 @@ export default function PusulaKidsResultPage() {
                 className="mb-10"
               >
                 <div className="flex items-center gap-3 mb-5">
+                  <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+                    <Rocket className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">Sıradaki Test</h2>
+                </div>
+                {isPremium ? (
+                  <motion.button
+                    onClick={() => router.push(`/pusula-kids/${categoryId}/${nextScale.id}`)}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 rounded-2xl p-5 md:p-6 shadow-xl shadow-amber-500/20 relative overflow-hidden text-left group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">Devam Et</p>
+                        <p className="text-white font-bold text-base md:text-lg leading-tight">{nextScale.title}</p>
+                      </div>
+                      <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                        <ArrowRight className="w-5 h-5 text-white" />
+                      </div>
+                    </div>
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    onClick={() => router.push('/checkout')}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-amber-300 rounded-2xl p-5 md:p-6 relative overflow-hidden text-left"
+                  >
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <p className="text-amber-500 text-xs font-semibold uppercase tracking-wider mb-1">Premium İçerik</p>
+                        <p className="text-gray-600 font-bold text-base md:text-lg leading-tight">{nextScale.title}</p>
+                        <p className="text-amber-600 text-sm mt-1 font-medium">Erişmek için Premium'a geç →</p>
+                      </div>
+                      <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
+                        <Lock className="w-5 h-5 text-amber-500" />
+                      </div>
+                    </div>
+                  </motion.button>
+                )}
+              </motion.div>
+            )}
+
+            {/* Harekete Geçirici Adım - Yeşil Kutu */}
+            {result.actionStep && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.0 }}
+                className="mb-10"
+              >
+                <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
                     <Rocket className="w-5 h-5 text-white" />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-                    İlk Adım
-                  </h2>
+                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">İlk Adım</h2>
                 </div>
                 <div className="bg-gradient-to-br from-emerald-400 via-teal-400 to-emerald-500 rounded-2xl p-5 md:p-7 shadow-xl shadow-emerald-500/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10" />
@@ -398,11 +552,53 @@ export default function PusulaKidsResultPage() {
           </div>
         </motion.div>
 
+        {/* Yolculuk İlerleme Kartı */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.2 }}
+          className="mb-8"
+        >
+          <JourneyProgressCard
+            categoryId={categoryId}
+            scaleId={scaleId}
+            scaleName={scale.title}
+            variant="kids"
+          />
+        </motion.div>
+
+        {/* Premium Teşvik */}
+        {!isPremium && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3 }}
+            className="mb-8"
+          >
+            <motion.button
+              onClick={() => router.push('/checkout')}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-2xl p-5 text-center relative overflow-hidden shadow-xl shadow-amber-500/25"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+              <div className="relative z-10">
+                <p className="text-white font-extrabold text-base md:text-lg mb-1">
+                  🧭 30+ Test · Rozetler · Ömür Boyu Erişim
+                </p>
+                <p className="text-white/70 text-sm">
+                  Tek seferlik ₺299 ile tüm Pusula içeriğini aç →
+                </p>
+              </div>
+            </motion.button>
+          </motion.div>
+        )}
+
         {/* Footer */}
         <motion.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
+          transition={{ delay: 1.4 }}
           className="text-center text-gray-400 text-xs md:text-sm"
         >
           <p>© {new Date().getFullYear()} Pusula Kids by İstatistik Atölyesi</p>

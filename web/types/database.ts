@@ -7,28 +7,35 @@ export interface Database {
         Row: UserProfile;
         Insert: Omit<UserProfile, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<UserProfile, 'id' | 'created_at'>>;
+        Relationships: [];
       };
       test_results: {
         Row: TestResult;
         Insert: Omit<TestResult, 'id' | 'created_at'>;
         Update: Partial<Omit<TestResult, 'id' | 'created_at'>>;
+        Relationships: [];
       };
       payments: {
         Row: Payment;
         Insert: Omit<Payment, 'id' | 'created_at'>;
         Update: Partial<Omit<Payment, 'id' | 'created_at'>>;
+        Relationships: [];
       };
       user_badges: {
         Row: UserBadge;
         Insert: Omit<UserBadge, 'id' | 'created_at' | 'earned_at'>;
         Update: Partial<Omit<UserBadge, 'id' | 'created_at'>>;
+        Relationships: [];
       };
       user_streaks: {
         Row: UserStreak;
         Insert: Omit<UserStreak, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<UserStreak, 'id' | 'created_at' | 'updated_at'>>;
+        Relationships: [];
       };
     };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
   };
 }
 

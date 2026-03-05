@@ -348,7 +348,7 @@ export function LucideIconComponent({
 
 // Animasyonlu İkon Bileşeni - Profesyonel iconlar için
 interface AnimatedIconProps {
-  iconName?: keyof typeof LucideIcons;
+  iconName?: string;
   icon?: string; // Fallback için emoji desteği
   colors?: string[];
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -462,7 +462,6 @@ export function AnimatedIcon({
 // Hover efektli ikon (kartlar için) - Beyaz ışık yayılma efekti ile
 interface HoverableIconProps extends AnimatedIconProps {
   hoverColors?: string[];
-  iconName?: keyof typeof LucideIcons | string;
 }
 
 export function HoverableIcon({ 

@@ -3,16 +3,37 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, BookOpen, Compass, User } from 'lucide-react';
+import { ArrowRight, Sparkles, BookOpen, Compass, User, Mountain } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div 
+    <div
       className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden"
       style={{
-        background: `radial-gradient(120% 120% at 20% 20%, #ffffff 0%, #f8f8f8 35%, #f0f0f0 70%, #e8e8e8 100%)`,
+        background: `linear-gradient(135deg, #FAF5FF 0%, #FDF4FF 20%, #FFFBEB 50%, #FFF7ED 80%, #FDF2F8 100%)`,
       }}
     >
+      {/* Dekoratif arka plan efektleri */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          animate={{ x: [0, 40, 0], y: [0, -20, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-[-10%] left-[-5%] w-[50%] h-[50%] rounded-full opacity-30"
+          style={{ background: 'radial-gradient(circle, #E9D5FF 0%, transparent 70%)' }}
+        />
+        <motion.div
+          animate={{ x: [0, -30, 0], y: [0, 30, 0] }}
+          transition={{ duration: 25, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute bottom-[-10%] right-[-5%] w-[45%] h-[45%] rounded-full opacity-30"
+          style={{ background: 'radial-gradient(circle, #FDE68A 0%, transparent 70%)' }}
+        />
+        <motion.div
+          animate={{ x: [0, 20, 0], y: [0, 20, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-[40%] right-[10%] w-[30%] h-[30%] rounded-full opacity-20"
+          style={{ background: 'radial-gradient(circle, #FBCFE8 0%, transparent 70%)' }}
+        />
+      </div>
 
       {/* Animated Gradient CSS */}
       <style jsx>{`
@@ -278,6 +299,60 @@ export default function Home() {
                 <span>Keşfetmeye Başla</span>
                 <ArrowRight className="w-4 h-4" />
               </motion.div>
+            </motion.div>
+          </Link>
+        </motion.div>
+
+        {/* Keşif Yolculuğu Kartı */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9, duration: 0.7 }}
+          className="mt-8 max-w-4xl mx-auto"
+        >
+          <Link href="/dashboard/journey" className="block group">
+            <motion.div
+              whileHover={{ scale: 1.02, y: -4 }}
+              whileTap={{ scale: 0.98 }}
+              className="relative rounded-2xl p-6 md:p-8 overflow-hidden cursor-pointer"
+              style={{
+                background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 40%, #3730A3 70%, #4338CA 100%)',
+              }}
+            >
+              {/* Dekoratif yıldızlar */}
+              {[...Array(8)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  animate={{ opacity: [0.3, 0.8, 0.3] }}
+                  transition={{ duration: 2 + i * 0.5, repeat: Infinity, delay: i * 0.3 }}
+                  className="absolute w-1 h-1 bg-white rounded-full"
+                  style={{
+                    left: `${10 + i * 12}%`,
+                    top: `${15 + (i % 3) * 25}%`,
+                  }}
+                />
+              ))}
+
+              <div className="relative z-10 flex items-center gap-5">
+                <div className="flex-shrink-0">
+                  <motion.div
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                    className="w-14 h-14 md:w-16 md:h-16 bg-white/15 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/20"
+                  >
+                    <Mountain className="w-7 h-7 md:w-8 md:h-8 text-purple-200" />
+                  </motion.div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg md:text-xl font-bold text-white mb-1">
+                    Keşif Yolculuğum
+                  </h3>
+                  <p className="text-sm md:text-base text-purple-200/80">
+                    Test çözdükçe dağda ilerle, zirveye ulaş. İlerleme haritanı gör.
+                  </p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-purple-200 flex-shrink-0 group-hover:translate-x-1 transition-transform" />
+              </div>
             </motion.div>
           </Link>
         </motion.div>

@@ -5,6 +5,9 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { playLoadingSoundKids, playResultReadySound } from '@/lib/animations';
+import { useUser } from '@clerk/nextjs';
+import { getScale } from '@/data/pusula-kids';
+import { badges } from '@/types/badges';
 
 const loadingMessages = [
   { text: 'Çocuğunuzun pusulası kalibre ediliyor...', delay: 0 },
@@ -12,10 +15,20 @@ const loadingMessages = [
   { text: 'Sonuçlarınız hazırlanıyor...', delay: 1600 },
 ];
 
+const KIDS_CATEGORY_SCALE_COUNTS: Record<string, number> = {
+  'mizac-duygu-dunyasi': 5,
+  'sosyal-oyun-becerileri': 5,
+  'ogrenme-zeka-gelisim': 5,
+  'baglanma-ebeveynlik': 5,
+  'davranis-duzenleme': 5,
+};
+
 export default function PusulaKidsLoadingPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
+  const { user, isLoaded } = useUser();
+
   const categoryId = params?.categoryId as string;
   const scaleId = params?.scaleId as string;
   const score = searchParams?.get('score');
@@ -24,44 +37,184 @@ export default function PusulaKidsLoadingPage() {
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const soundPlayedRef = useRef(false);
+  const saveCalledRef = useRef(false);
+
+  async function saveResultAndAwardBadges(userId: string) {
+    try {
+      const scaleData = getScale(categoryId, scaleId);
+      if (!scaleData || !score) return;
+
+      const numericScore = parseInt(score, 10);
+      const resultCategoryKey = (category as 'high' | 'medium' | 'low') || 'low';
+      const resultData = scaleData.results[resultCategoryKey];
+
+      // 1. Test sonucunu kaydet
+      await fetch('/api/test/save-result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          scaleId,
+          categoryId,
+          score: numericScore,
+          resultTitle: resultData?.title ?? '',
+          resultContent: resultData?.content ?? '',
+          resultCategory: resultCategoryKey,
+          isPusulaKids: true,
+        }),
+      }).catch(() => null);
+
+      // 2. Streak güncelle
+      await fetch('/api/user/streak', { method: 'POST' }).catch(() => null);
+
+      // 3. Paralel veri çek
+      const [badgesRes, testCountRes, resultsRes] = await Promise.allSettled([
+        fetch('/api/user/badges'),
+        fetch('/api/user/test-count'),
+        fetch('/api/user/results'),
+      ]);
+
+      const existingBadgeIds: string[] = [];
+      if (badgesRes.status === 'fulfilled' && badgesRes.value.ok) {
+        const data = await badgesRes.value.json().catch(() => ({}));
+        if (data.badges) {
+          existingBadgeIds.push(...data.badges.map((b: { badge_id: string }) => b.badge_id));
+        }
+      }
+
+      let testCount = 1;
+      if (testCountRes.status === 'fulfilled' && testCountRes.value.ok) {
+        const data = await testCountRes.value.json().catch(() => ({}));
+        if (data.count) testCount = data.count;
+      }
+
+      const completedCategories: string[] = [];
+      let allCategoriesHaveOne = false;
+      if (resultsRes.status === 'fulfilled' && resultsRes.value.ok) {
+        const data = await resultsRes.value.json().catch(() => ({}));
+        if (data.results) {
+          const resultsByCat: Record<string, Set<string>> = {};
+          for (const r of data.results) {
+            if (!resultsByCat[r.category_id]) resultsByCat[r.category_id] = new Set();
+            resultsByCat[r.category_id].add(r.scale_id);
+          }
+          // Pusula kategorileri
+          const pusulaCategories = ['ask-hayati', 'kariyer-basari', 'kisisel-gelisim', 'zihinsel-saglik', 'sosyal-hayat', 'ebeveynlik'];
+          for (const [catId, scaleSet] of Object.entries(resultsByCat)) {
+            const required = KIDS_CATEGORY_SCALE_COUNTS[catId] ?? 5;
+            if (scaleSet.size >= required) completedCategories.push(catId);
+          }
+          const catSet = new Set(data.results.map((r: { category_id: string }) => r.category_id));
+          allCategoriesHaveOne = pusulaCategories.every((c) => catSet.has(c));
+        }
+      }
+
+      const allTestsCompleted = testCount >= 55; // 30 pusula + 25 kids
+
+      // Kids-specific rozet
+      const kidsParentBadge = badges.find(b => b.id === 'parent-explorer');
+      const hasKidsResult = !!categoryId;
+
+      // 4. Kazanılabilecek rozetleri filtrele
+      const newBadges = badges.filter((badge) => {
+        if (existingBadgeIds.includes(badge.id)) return false;
+
+        switch (badge.requirement.type) {
+          case 'test_count':
+            return typeof badge.requirement.value === 'number' && testCount >= badge.requirement.value;
+          case 'category_complete':
+            if (badge.id === 'parent-explorer') return hasKidsResult && kidsParentBadge !== undefined;
+            return completedCategories.includes(badge.requirement.value as string);
+          case 'streak':
+            return false;
+          case 'special':
+            if (badge.requirement.value === 'all_tests') return allTestsCompleted;
+            if (badge.requirement.value === 'all_categories_one') return allCategoriesHaveOne;
+            return false;
+          default:
+            return false;
+        }
+      });
+
+      // 5. Rozetleri ver
+      const awardedBadges: typeof badges = [];
+      for (const badge of newBadges) {
+        const res = await fetch('/api/user/badges', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ badgeId: badge.id }),
+        }).catch(() => null);
+        if (res?.ok) awardedBadges.push(badge);
+      }
+
+      if (awardedBadges.length > 0) {
+        localStorage.setItem('pendingBadges', JSON.stringify(awardedBadges));
+      }
+
+      // 7. Kategori tamamlama flag'i (result page'de kutlama göstermek için)
+      if (completedCategories.includes(categoryId)) {
+        localStorage.setItem('categoryCompleted', categoryId);
+      }
+
+      // 8. Kids yolculuk tamamlama flag'i
+      // Kids ölçeklerini say
+      if (resultsRes.status === 'fulfilled' && resultsRes.value.ok) {
+        const allData = await resultsRes.value.clone().json().catch(() => ({}));
+        if (allData.results) {
+          const kidsScales = new Set<string>();
+          for (const r of allData.results) {
+            if (r.is_pusula_kids === true) {
+              kidsScales.add(`${r.category_id}_${r.scale_id}`);
+            }
+          }
+          if (kidsScales.size >= 25) {
+            localStorage.setItem('journeyCompleted', 'kids');
+          }
+        }
+      }
+    } catch {
+      // Hata olsa bile kullanıcıyı engelleme
+    }
+  }
 
   useEffect(() => {
-    // Sayfa yüklendiğinde loading sesini çal (Kids versiyonu - daha neşeli)
     if (!soundPlayedRef.current) {
       soundPlayedRef.current = true;
       playLoadingSoundKids();
     }
 
-    const messageTimers = loadingMessages.map((msg, index) => {
-      return setTimeout(() => {
-        setCurrentMessageIndex(index);
-      }, msg.delay);
-    });
+    const messageTimers = loadingMessages.map((msg, index) =>
+      setTimeout(() => setCurrentMessageIndex(index), msg.delay)
+    );
 
     const completeTimer = setTimeout(() => {
       setIsComplete(true);
-      // Sonuç hazır olduğunda tamamlanma sesini çal
       playResultReadySound();
-      
       setTimeout(() => {
         router.push(`/pusula-kids/${categoryId}/${scaleId}/result?score=${score}&category=${category}`);
       }, 500);
-    }, 2500);
+    }, 2800);
 
     return () => {
-      messageTimers.forEach((timer) => clearTimeout(timer));
+      messageTimers.forEach(clearTimeout);
       clearTimeout(completeTimer);
     };
   }, [router, categoryId, scaleId, score, category]);
 
+  useEffect(() => {
+    if (isLoaded && user && !saveCalledRef.current) {
+      saveCalledRef.current = true;
+      saveResultAndAwardBadges(user.id);
+    }
+  }, [isLoaded, user, categoryId, scaleId, score]);
+
   return (
-    <div 
+    <div
       className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
       style={{
         background: `radial-gradient(120% 120% at 20% 20%, #ffffff 0%, #f8f8f8 35%, #f0f0f0 70%, #e8e8e8 100%)`,
       }}
     >
-
       {/* Yüklenme Kartı - 3D Sarı Kutu */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
@@ -74,7 +227,7 @@ export default function PusulaKidsLoadingPage() {
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
         <div className="relative z-10">
-          {/* Logo Animasyonlu - Pusula ikon */}
+          {/* Logo Animasyonlu */}
           <motion.div className="mb-8 flex justify-center">
             <motion.div
               animate={{
@@ -82,8 +235,8 @@ export default function PusulaKidsLoadingPage() {
                 scale: [1, 1.05, 1],
               }}
               transition={{
-                rotate: { duration: 3, repeat: Infinity, ease: "linear" },
-                scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                rotate: { duration: 3, repeat: Infinity, ease: 'linear' },
+                scale: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
               }}
               className="bg-white/25 backdrop-blur-sm p-4 rounded-2xl shadow-lg"
             >
@@ -100,20 +253,21 @@ export default function PusulaKidsLoadingPage() {
 
           {/* Mesajlar */}
           <AnimatePresence mode="wait">
-            {loadingMessages.map((msg, index) => (
-              currentMessageIndex === index && (
-                <motion.p
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5 }}
-                  className="text-base md:text-lg text-white font-medium mb-8 drop-shadow-md"
-                >
-                  {msg.text}
-                </motion.p>
-              )
-            ))}
+            {loadingMessages.map(
+              (msg, index) =>
+                currentMessageIndex === index && (
+                  <motion.p
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.5 }}
+                    className="text-base md:text-lg text-white font-medium mb-8 drop-shadow-md"
+                  >
+                    {msg.text}
+                  </motion.p>
+                )
+            )}
           </AnimatePresence>
 
           {/* Loading Spinner */}
@@ -123,11 +277,7 @@ export default function PusulaKidsLoadingPage() {
               <motion.div
                 className="absolute inset-0 border-4 border-transparent border-t-white rounded-full"
                 animate={{ rotate: 360 }}
-                transition={{
-                  duration: 1,
-                  repeat: Infinity,
-                  ease: "linear"
-                }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
               />
             </motion.div>
           </div>
@@ -137,7 +287,7 @@ export default function PusulaKidsLoadingPage() {
             <motion.div
               initial={{ width: '0%' }}
               animate={{ width: isComplete ? '100%' : '75%' }}
-              transition={{ duration: 2.5, ease: "easeInOut" }}
+              transition={{ duration: 2.8, ease: 'easeInOut' }}
               className="h-full bg-white rounded-full"
             />
           </div>

@@ -3,26 +3,38 @@
 import { motion } from 'framer-motion';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
-import { getScale } from '@/data/pusula';
+import { getScale, categories } from '@/data/pusula';
 import type { Scale, ScaleResult } from '@/types/quiz';
+import type { Badge } from '@/types/badges';
 import html2canvas from 'html2canvas';
-import { 
-  ArrowLeft, 
-  Download, 
-  Share2, 
-  Trophy, 
-  Sparkles, 
+import { BadgeModal } from '@/components/BadgeModal';
+import { ConfettiEffect } from '@/components/Confetti';
+import JourneyProgressCard from '@/components/journey/JourneyProgressCard';
+import CategoryCelebrationOverlay from '@/components/journey/CategoryCelebrationOverlay';
+import JourneyCompletionScreen from '@/components/journey/JourneyCompletionScreen';
+import { useUser } from '@clerk/nextjs';
+import { checkPremiumStatus } from '@/lib/premium';
+import {
+  ArrowLeft,
+  Download,
+  Share2,
+  Trophy,
+  Sparkles,
   Star,
   Lightbulb,
   TrendingUp,
   Rocket,
-  Zap
+  Zap,
+  ArrowRight,
+  Lock,
 } from 'lucide-react';
 
 export default function ResultPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
+  const { user, isLoaded } = useUser();
+
   const categoryId = params?.categoryId as string;
   const scaleId = params?.scaleId as string;
   const scoreParam = searchParams?.get('score');
@@ -32,6 +44,15 @@ export default function ResultPage() {
   const [result, setResult] = useState<ScaleResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [pendingBadges, setPendingBadges] = useState<Badge[]>([]);
+  const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [isPremium, setIsPremium] = useState(true); // varsayılan true, kontrol sonrası güncellenir
+  const [nextScale, setNextScale] = useState<{ id: string; title: string } | null>(null);
+  const [showCategoryCelebration, setShowCategoryCelebration] = useState(false);
+  const [showJourneyCompletion, setShowJourneyCompletion] = useState(false);
+
   const resultCardRef = useRef<HTMLDivElement>(null);
   const shareCardRef = useRef<HTMLDivElement>(null);
 
@@ -48,8 +69,73 @@ export default function ResultPage() {
         router.push(`/pusula/${categoryId}`);
       }
       setLoading(false);
+
+      // Sonraki testi bul
+      const cat = categories.find((c) => c.id === categoryId);
+      if (cat && cat.scales) {
+        const currentIdx = cat.scales.findIndex((s) => s.id === scaleId);
+        if (currentIdx >= 0 && currentIdx < cat.scales.length - 1) {
+          setNextScale({ id: cat.scales[currentIdx + 1].id, title: cat.scales[currentIdx + 1].title });
+        }
+      }
     }
   }, [categoryId, scaleId, resultCategory, router]);
+
+  // Bekleyen rozetleri ve konfeti
+  useEffect(() => {
+    // Konfeti göster
+    setShowConfetti(true);
+
+    // Pending badge'leri oku
+    const stored = localStorage.getItem('pendingBadges');
+    if (stored) {
+      try {
+        const badges: Badge[] = JSON.parse(stored);
+        if (badges.length > 0) {
+          setPendingBadges(badges);
+          // Rozet modalını biraz gecikmeyle göster
+          setTimeout(() => setShowBadgeModal(true), 1200);
+        }
+        localStorage.removeItem('pendingBadges');
+      } catch {
+        localStorage.removeItem('pendingBadges');
+      }
+    }
+
+    // Kategori tamamlama kutlaması
+    const completedCat = localStorage.getItem('categoryCompleted');
+    if (completedCat === categoryId) {
+      localStorage.removeItem('categoryCompleted');
+      setTimeout(() => setShowCategoryCelebration(true), stored ? 3000 : 1500);
+    }
+
+    // Tüm yolculuk tamamlama kutlaması
+    const journeyDone = localStorage.getItem('journeyCompleted');
+    if (journeyDone === 'pusula') {
+      localStorage.removeItem('journeyCompleted');
+      // Kategori kutlamasından sonra göster
+      setTimeout(() => setShowJourneyCompletion(true), completedCat ? 8000 : stored ? 4000 : 2000);
+    }
+  }, [categoryId]);
+
+  // Premium durumu kontrol
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!user) {
+      setIsPremium(false);
+      return;
+    }
+    checkPremiumStatus(user.id).then(setIsPremium);
+  }, [isLoaded, user]);
+
+  const handleCloseBadge = () => {
+    const nextIndex = currentBadgeIndex + 1;
+    if (nextIndex < pendingBadges.length) {
+      setCurrentBadgeIndex(nextIndex);
+    } else {
+      setShowBadgeModal(false);
+    }
+  };
 
   const handleShare = async () => {
     if (!result || !scale || !shareCardRef.current) return;
@@ -76,19 +162,17 @@ export default function ResultPage() {
             text: `Pusula Sonucum: ${result.title}`,
             files: [file],
           });
-        } catch (err: any) {
-          if (err.name !== 'AbortError') {
+        } catch (err: unknown) {
+          if ((err as Error).name !== 'AbortError') {
             await handleDownloadImage(canvas);
           }
         }
       } else {
         await handleDownloadImage(canvas);
       }
-    } catch (error) {
-      console.error('Paylaşım hatası:', error);
+    } catch {
       const shareUrl = window.location.href;
       await navigator.clipboard.writeText(shareUrl);
-      alert('Sonuç linki kopyalandı!');
     }
   };
 
@@ -109,8 +193,7 @@ export default function ResultPage() {
       link.click();
 
       setIsDownloading(false);
-    } catch (error) {
-      console.error('İndirme hatası:', error);
+    } catch {
       setIsDownloading(false);
     }
   };
@@ -127,10 +210,13 @@ export default function ResultPage() {
 
   if (loading || !scale || !result) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)` }}>
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)` }}
+      >
         <motion.div
           animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
           className="w-12 h-12 border-4 border-gray-200 border-t-purple-600 rounded-full"
         />
       </div>
@@ -138,12 +224,39 @@ export default function ResultPage() {
   }
 
   return (
-    <div 
+    <div
       className="min-h-screen relative overflow-hidden py-8 md:py-12 px-4"
       style={{
         background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)`,
       }}
     >
+      {/* Konfeti */}
+      <ConfettiEffect active={showConfetti} recycle={false} duration={3000} />
+
+      {/* Rozet Modalı */}
+      {showBadgeModal && pendingBadges[currentBadgeIndex] && (
+        <BadgeModal badge={pendingBadges[currentBadgeIndex]} onClose={handleCloseBadge} />
+      )}
+
+      {/* Kategori Tamamlama Kutlaması */}
+      {showCategoryCelebration && (
+        <CategoryCelebrationOverlay
+          categoryName={categories.find(c => c.id === categoryId)?.title || categoryId}
+          categoryIcon={
+            { 'ask-hayati': '💕', 'kariyer-basari': '💼', 'kisisel-gelisim': '✨', 'zihinsel-saglik': '🧠', 'sosyal-hayat': '👥', 'ebeveynlik': '👶' }[categoryId] || '🧭'
+          }
+          variant="pusula"
+          onClose={() => setShowCategoryCelebration(false)}
+        />
+      )}
+
+      {/* Tüm Yolculuk Tamamlama Ekranı */}
+      {showJourneyCompletion && (
+        <JourneyCompletionScreen
+          variant="pusula"
+          onClose={() => setShowJourneyCompletion(false)}
+        />
+      )}
 
       <div className="relative z-10 container mx-auto max-w-4xl">
         {/* Header */}
@@ -175,36 +288,22 @@ export default function ResultPage() {
             className="w-[1080px] h-[1920px] bg-gradient-to-br from-purple-500 via-violet-500 to-purple-600 flex flex-col items-center justify-center p-16 text-white relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
-
             <div className="relative z-10 text-center">
               <div className="w-32 h-32 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-12 shadow-xl">
                 <Trophy className="w-16 h-16 text-white" />
               </div>
-
               <div className="inline-block bg-white/20 backdrop-blur-sm text-white text-2xl font-bold px-8 py-3 rounded-full mb-12 border border-white/30">
                 PUSULA SONUCU
               </div>
-
               <h1 className="text-7xl font-extrabold mb-16 leading-tight drop-shadow-lg">
                 {result?.title}
               </h1>
-
-              <p className="text-3xl text-white/80 mb-12">
-                {scale?.title}
-              </p>
-
+              <p className="text-3xl text-white/80 mb-12">{scale?.title}</p>
               <div className="mb-16">
-                <div className="text-9xl font-bold mb-4">
-                  {totalScore}
-                </div>
-                <div className="text-4xl text-white/70">
-                  / {maxScore}
-                </div>
+                <div className="text-9xl font-bold mb-4">{totalScore}</div>
+                <div className="text-4xl text-white/70">/ {maxScore}</div>
               </div>
-
-              <div className="mt-16 text-2xl text-white/60">
-                pusula.app
-              </div>
+              <div className="mt-16 text-2xl text-white/60">pusula.app</div>
             </div>
           </div>
         </div>
@@ -214,7 +313,7 @@ export default function ResultPage() {
           ref={resultCardRef}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, type: "spring", stiffness: 100 }}
+          transition={{ duration: 0.8, type: 'spring', stiffness: 100 }}
           className="bg-white rounded-3xl p-6 md:p-10 shadow-2xl shadow-purple-500/10 mb-8 relative overflow-hidden border border-gray-100"
         >
           <div className="relative z-10">
@@ -222,7 +321,7 @@ export default function ResultPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
+              transition={{ delay: 0.2, type: 'spring' }}
               className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-violet-600 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full mb-8 shadow-lg shadow-purple-500/30"
             >
               <Trophy className="w-4 h-4" />
@@ -250,19 +349,12 @@ export default function ResultPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
+              transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
               className="flex flex-col items-center mb-12"
             >
               <div className="relative w-36 h-36 md:w-44 md:h-44 mb-4">
                 <svg className="transform -rotate-90 w-full h-full">
-                  <circle
-                    cx="50%"
-                    cy="50%"
-                    r="45%"
-                    fill="none"
-                    stroke="#E5E7EB"
-                    strokeWidth="8"
-                  />
+                  <circle cx="50%" cy="50%" r="45%" fill="none" stroke="#E5E7EB" strokeWidth="8" />
                   <motion.circle
                     cx="50%"
                     cy="50%"
@@ -274,7 +366,7 @@ export default function ResultPage() {
                     strokeDasharray={`${2 * Math.PI * 45}`}
                     initial={{ strokeDashoffset: 2 * Math.PI * 45 }}
                     animate={{ strokeDashoffset: 2 * Math.PI * 45 * (1 - scorePercentage / 100) }}
-                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    transition={{ duration: 1.5, ease: 'easeOut' }}
                   />
                   <defs>
                     <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -288,23 +380,19 @@ export default function ResultPage() {
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      transition={{ delay: 0.8, type: "spring" }}
+                      transition={{ delay: 0.8, type: 'spring' }}
                       className="text-4xl md:text-5xl font-bold text-gray-800"
                     >
                       {totalScore}
                     </motion.div>
-                    <div className="text-sm md:text-base text-gray-400 font-medium">
-                      / {maxScore}
-                    </div>
+                    <div className="text-sm md:text-base text-gray-400 font-medium">/ {maxScore}</div>
                   </div>
                 </div>
               </div>
-              <div className="text-sm text-gray-500 font-medium">
-                %{Math.round(scorePercentage)} Başarı
-              </div>
+              <div className="text-sm text-gray-500 font-medium">%{Math.round(scorePercentage)} Başarı</div>
             </motion.div>
 
-            {/* Genel Değerlendirme - Mor Kutu */}
+            {/* Genel Değerlendirme */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -315,9 +403,7 @@ export default function ResultPage() {
                 <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30">
                   <Star className="w-5 h-5 text-white" />
                 </div>
-                <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-                  Genel Değerlendirme
-                </h2>
+                <h2 className="text-xl md:text-2xl font-bold text-gray-800">Genel Değerlendirme</h2>
               </div>
               <div className="bg-gradient-to-br from-purple-500 via-violet-500 to-purple-600 rounded-2xl p-5 md:p-7 shadow-xl shadow-purple-500/20 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
@@ -327,7 +413,7 @@ export default function ResultPage() {
               </div>
             </motion.div>
 
-            {/* Süper Güçler - Mor Kutu */}
+            {/* Süper Güçler */}
             {result.superPowers && result.superPowers.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -357,9 +443,7 @@ export default function ResultPage() {
                         <div className="w-6 h-6 bg-white/25 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Sparkles className="w-3.5 h-3.5 text-white" />
                         </div>
-                        <p className="text-base md:text-lg text-white leading-relaxed flex-1">
-                          {power}
-                        </p>
+                        <p className="text-base md:text-lg text-white leading-relaxed flex-1">{power}</p>
                       </motion.li>
                     ))}
                   </ul>
@@ -379,9 +463,7 @@ export default function ResultPage() {
                   <div className="w-10 h-10 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/30">
                     <TrendingUp className="w-5 h-5 text-white" />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-                    Gelişim Alanları
-                  </h2>
+                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">Gelişim Alanları</h2>
                 </div>
                 <div className="bg-gradient-to-br from-cyan-400 via-blue-400 to-cyan-500 rounded-2xl p-5 md:p-7 shadow-xl shadow-cyan-500/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
@@ -397,13 +479,65 @@ export default function ResultPage() {
                         <div className="w-6 h-6 bg-white/25 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Lightbulb className="w-3.5 h-3.5 text-white" />
                         </div>
-                        <p className="text-base md:text-lg text-white leading-relaxed flex-1">
-                          {area}
-                        </p>
+                        <p className="text-base md:text-lg text-white leading-relaxed flex-1">{area}</p>
                       </motion.li>
                     ))}
                   </ul>
                 </div>
+              </motion.div>
+            )}
+
+            {/* Sonraki Önerilen Test */}
+            {nextScale && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.9 }}
+                className="mb-10"
+              >
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <Rocket className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">Sıradaki Test</h2>
+                </div>
+                {isPremium ? (
+                  <motion.button
+                    onClick={() => router.push(`/pusula/${categoryId}/${nextScale.id}`)}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 rounded-2xl p-5 md:p-6 shadow-xl shadow-indigo-500/20 relative overflow-hidden text-left group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <p className="text-white/70 text-xs font-semibold uppercase tracking-wider mb-1">Devam Et</p>
+                        <p className="text-white font-bold text-base md:text-lg leading-tight">{nextScale.title}</p>
+                      </div>
+                      <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center group-hover:bg-white/30 transition-colors">
+                        <ArrowRight className="w-5 h-5 text-white" />
+                      </div>
+                    </div>
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    onClick={() => router.push('/checkout')}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-purple-300 rounded-2xl p-5 md:p-6 relative overflow-hidden text-left group"
+                  >
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <p className="text-purple-400 text-xs font-semibold uppercase tracking-wider mb-1">Premium İçerik</p>
+                        <p className="text-gray-600 font-bold text-base md:text-lg leading-tight">{nextScale.title}</p>
+                        <p className="text-purple-500 text-sm mt-1 font-medium">Erişmek için Premium'a geç →</p>
+                      </div>
+                      <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <Lock className="w-5 h-5 text-purple-400" />
+                      </div>
+                    </div>
+                  </motion.button>
+                )}
               </motion.div>
             )}
 
@@ -412,16 +546,14 @@ export default function ResultPage() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 }}
+                transition={{ delay: 1.0 }}
                 className="mb-10"
               >
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
                     <Rocket className="w-5 h-5 text-white" />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-                    İlk Adımın
-                  </h2>
+                  <h2 className="text-xl md:text-2xl font-bold text-gray-800">İlk Adımın</h2>
                 </div>
                 <div className="bg-gradient-to-br from-emerald-400 via-teal-400 to-emerald-500 rounded-2xl p-5 md:p-7 shadow-xl shadow-emerald-500/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
@@ -432,11 +564,11 @@ export default function ResultPage() {
               </motion.div>
             )}
 
-            {/* Butonlar */}
+            {/* Paylaş / İndir Butonları */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1 }}
+              transition={{ delay: 1.1 }}
               className="flex flex-col sm:flex-row gap-3 justify-center"
             >
               <motion.button
@@ -466,11 +598,53 @@ export default function ResultPage() {
           </div>
         </motion.div>
 
+        {/* Yolculuk İlerleme Kartı */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.2 }}
+          className="mb-8"
+        >
+          <JourneyProgressCard
+            categoryId={categoryId}
+            scaleId={scaleId}
+            scaleName={scale.title}
+            variant="pusula"
+          />
+        </motion.div>
+
+        {/* Premium Teşvik Bandı — yalnızca premium olmayanlara */}
+        {!isPremium && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3 }}
+            className="mb-8"
+          >
+            <motion.button
+              onClick={() => router.push('/checkout')}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 rounded-2xl p-5 text-center relative overflow-hidden shadow-xl shadow-purple-500/25"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+              <div className="relative z-10">
+                <p className="text-white font-extrabold text-base md:text-lg mb-1">
+                  🧭 30+ Test · Rozetler · Ömür Boyu Erişim
+                </p>
+                <p className="text-white/70 text-sm">
+                  Tek seferlik ₺299 ile tüm Pusula içeriğini aç →
+                </p>
+              </div>
+            </motion.button>
+          </motion.div>
+        )}
+
         {/* Footer */}
         <motion.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
+          transition={{ delay: 1.4 }}
           className="text-center text-gray-400 text-xs md:text-sm"
         >
           <p>© {new Date().getFullYear()} Pusula by İstatistik Atölyesi</p>

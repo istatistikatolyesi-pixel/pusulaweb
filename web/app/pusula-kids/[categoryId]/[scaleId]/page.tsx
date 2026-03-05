@@ -3,9 +3,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getScale } from '@/data/pusula-kids';
+import { getScale, categories } from '@/data/pusula-kids';
 import type { Scale } from '@/types/quiz';
 import { ArrowLeft, ChevronLeft, CheckCircle, Target } from 'lucide-react';
+import { useUser } from '@clerk/nextjs';
+import { checkPremiumStatus, requiresPremium } from '@/lib/premium';
+import PremiumPaywallModal from '@/components/PremiumPaywallModal';
 
 interface Answer {
   questionIndex: number;
@@ -18,6 +21,7 @@ export default function PusulaKidsQuizPage() {
   const params = useParams();
   const categoryId = params?.categoryId as string;
   const scaleId = params?.scaleId as string;
+  const { user, isLoaded } = useUser();
 
   const [scale, setScale] = useState<Scale | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -25,6 +29,7 @@ export default function PusulaKidsQuizPage() {
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
     if (categoryId && scaleId) {
@@ -37,6 +42,23 @@ export default function PusulaKidsQuizPage() {
       setLoading(false);
     }
   }, [categoryId, scaleId, router]);
+
+  // Premium kontrolü
+  useEffect(() => {
+    if (!isLoaded || !categoryId || !scaleId) return;
+
+    const testRequiresPremium = requiresPremium(categoryId, scaleId, categories as Array<{ id: string; scales?: Array<{ id: string }> }>);
+    if (!testRequiresPremium) return;
+
+    if (!user) {
+      setShowPaywall(true);
+      return;
+    }
+
+    checkPremiumStatus(user.id).then((isPremium) => {
+      if (!isPremium) setShowPaywall(true);
+    });
+  }, [isLoaded, user, categoryId, scaleId]);
 
   useEffect(() => {
     if (scale && currentQuestionIndex >= 0) {
@@ -131,12 +153,21 @@ export default function PusulaKidsQuizPage() {
   const showResultsButton = isLastQuestion && currentAnswer !== undefined && allQuestionsAnswered;
 
   return (
-    <div 
+    <div
       className="min-h-screen relative overflow-hidden"
       style={{
         background: `radial-gradient(ellipse at center, #ffffff 0%, #fafafa 30%, #f5f5f5 60%, #ebebeb 100%)`,
       }}
     >
+      {/* Premium Paywall */}
+      <PremiumPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          router.push(`/pusula-kids/${categoryId}`);
+        }}
+        testTitle={scale?.title}
+      />
 
       {/* Header */}
       <motion.header

@@ -6,18 +6,25 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { categories } from '@/data/pusula';
 import { HoverableIcon, pusulaCategoryIcons } from '@/lib/icons';
+import { getCategoryTheme } from '@/lib/categoryTheme';
 import { ArrowLeft, ArrowRight, Sparkles, Home } from 'lucide-react';
+import JourneyHeroMap from '@/components/journey/JourneyHeroMap';
 
 export default function PusulaPage() {
   const router = useRouter();
 
   return (
-    <div 
+    <div
       className="min-h-screen relative overflow-hidden"
       style={{
-        background: `radial-gradient(120% 120% at 20% 20%, #ffffff 0%, #f8f8f8 35%, #f0f0f0 70%, #e8e8e8 100%)`,
+        background: `linear-gradient(160deg, #FEFBFF 0%, #FAF5FF 25%, #F5F3FF 50%, #EDE9FE 80%, #F3E8FF 100%)`,
       }}
     >
+      {/* Dekoratif arka plan */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full opacity-25" style={{ background: 'radial-gradient(circle, #DDD6FE 0%, transparent 70%)' }} />
+        <div className="absolute bottom-[-5%] left-[-5%] w-[35%] h-[35%] rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #C4B5FD 0%, transparent 70%)' }} />
+      </div>
 
       {/* Header */}
       <motion.header
@@ -102,15 +109,19 @@ export default function PusulaPage() {
           </div>
         </motion.div>
 
-        {/* Kategori Kartları - Mor 3D Kutular */}
+        {/* Keşif Yolculuğu Haritası */}
+        <JourneyHeroMap variant="pusula" />
+
+        {/* Kategori Kartları - Her kategori kendi renginde */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-8">
           {categories.map((category, index) => {
             const categoryId = category.id || '';
-            const iconData = pusulaCategoryIcons[categoryId] || { 
+            const iconData = pusulaCategoryIcons[categoryId] || {
               iconName: 'Compass' as keyof typeof import('lucide-react'),
-              colors: ['#8B5CF6', '#A78BFA'], 
-              gradient: 'from-purple-500 to-violet-500' 
+              colors: ['#8B5CF6', '#A78BFA'],
+              gradient: 'from-purple-500 to-violet-500'
             };
+            const theme = getCategoryTheme(categoryId, 'pusula');
 
             return (
               <Link
@@ -122,22 +133,22 @@ export default function PusulaPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.08, duration: 0.5 }}
-                  whileHover={{ 
-                    scale: 1.03, 
+                  whileHover={{
+                    scale: 1.03,
                     y: -8,
                     rotateX: 3,
                     rotateY: -3,
                   }}
                   whileTap={{ scale: 0.98 }}
-                  className="h-full bg-gradient-to-br from-purple-500 via-violet-500 to-purple-600 rounded-2xl p-6 md:p-7 cursor-pointer shadow-xl shadow-purple-500/25 relative overflow-hidden transform-gpu"
+                  className={`h-full bg-gradient-to-br ${theme.gradient} rounded-2xl p-6 md:p-7 cursor-pointer shadow-xl ${theme.shadow} relative overflow-hidden transform-gpu`}
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   {/* Saydam overlay */}
                   <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10 rounded-2xl" />
-                  
+
                   {/* Parlak üst kenar */}
                   <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                  
+
                   {/* 3D iç gölge */}
                   <div className="absolute inset-0 rounded-2xl shadow-inner shadow-black/10" />
 

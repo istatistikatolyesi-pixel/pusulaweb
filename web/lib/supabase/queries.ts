@@ -1,15 +1,15 @@
 // Supabase veritabanı sorguları
 
 import { createClient } from './server';
-import type { UserProfile, TestResult, Payment, Database } from '@/types/database';
+import type { UserProfile, TestResult, Payment, UserStreak } from '@/types/database';
 
 // Supabase client oluştur
 const supabase = createClient();
 
 // Kullanıcı profili oluştur veya getir
 export async function getUserProfile(userId: string): Promise<UserProfile | null> {
-  
-  let { data, error } = await supabase
+
+  const { data, error } = await supabase
     .from('user_profiles')
     .select('*')
     .eq('user_id', userId)
@@ -17,17 +17,15 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
 
   // Profil yoksa oluştur
   if (error && error.code === 'PGRST116') {
-    const insertData = {
-      user_id: userId,
-      is_premium: false,
-      full_name: null,
-      premium_purchased_at: null,
-      premium_expires_at: null,
-    };
     const { data: newProfile, error: insertError } = await supabase
       .from('user_profiles')
-      // @ts-ignore - Supabase tip tanımları sorunlu
-      .insert(insertData)
+      .insert({
+        user_id: userId,
+        is_premium: false,
+        full_name: null,
+        premium_purchased_at: null,
+        premium_expires_at: null,
+      })
       .select()
       .single();
 
@@ -36,7 +34,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
       return null;
     }
 
-    return newProfile;
+    return newProfile as UserProfile;
   }
 
   if (error) {
@@ -44,7 +42,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
     return null;
   }
 
-  return data;
+  return data as UserProfile;
 }
 
 // Test sonucu kaydet
@@ -60,7 +58,6 @@ export async function saveTestResult(
 
   const { data, error } = await supabase
     .from('test_results')
-    // @ts-ignore - Supabase tip tanımları sorunlu
     .insert({
       user_id: userId,
       category_id: categoryId,
@@ -79,7 +76,7 @@ export async function saveTestResult(
     return null;
   }
 
-  return data;
+  return data as TestResult;
 }
 
 // Kullanıcının tüm test sonuçlarını getir
@@ -96,7 +93,7 @@ export async function getUserTestResults(userId: string): Promise<TestResult[]> 
     return [];
   }
 
-  return data || [];
+  return (data as TestResult[]) || [];
 }
 
 // Kullanıcının çözdüğü testleri kontrol et
@@ -112,19 +109,18 @@ export async function updatePremiumStatus(
   purchasedAt?: string
 ): Promise<boolean> {
 
-  const updateData: any = {
+  const updateData: Record<string, unknown> = {
     is_premium: isPremium,
     updated_at: new Date().toISOString(),
   };
 
   if (purchasedAt) {
     updateData.premium_purchased_at = purchasedAt;
-    updateData.premium_expires_at = null; // Lifetime için null
+    updateData.premium_expires_at = null;
   }
 
   const { error } = await supabase
     .from('user_profiles')
-    // @ts-ignore - Supabase tip tanımları sorunlu
     .update(updateData)
     .eq('user_id', userId);
 
@@ -146,13 +142,12 @@ export async function createPayment(
 
   const { data, error } = await supabase
     .from('payments')
-    // @ts-ignore - Supabase tip tanımları sorunlu
     .insert({
       user_id: userId,
       stripe_payment_id: stripePaymentId,
       amount,
       currency,
-      status: 'pending',
+      status: 'pending' as const,
     })
     .select()
     .single();
@@ -162,7 +157,7 @@ export async function createPayment(
     return null;
   }
 
-  return data;
+  return data as Payment;
 }
 
 // Ödeme durumunu güncelle
@@ -173,7 +168,6 @@ export async function updatePaymentStatus(
 
   const { error } = await supabase
     .from('payments')
-    // @ts-ignore - Supabase tip tanımları sorunlu
     .update({ status })
     .eq('stripe_payment_id', stripePaymentId);
 
@@ -183,5 +177,64 @@ export async function updatePaymentStatus(
   }
 
   return true;
+}
+
+// Streak güncelle - test tamamlandığında çağrılır
+export async function updateUserStreak(userId: string): Promise<number> {
+  const today = new Date().toISOString().split('T')[0];
+
+  const { data: existingStreak, error: fetchError } = await supabase
+    .from('user_streaks')
+    .select('*')
+    .eq('user_id', userId)
+    .single();
+
+  if (fetchError && fetchError.code === 'PGRST116') {
+    await supabase.from('user_streaks').insert({
+      user_id: userId,
+      current_streak: 1,
+      longest_streak: 1,
+      last_activity_date: today,
+      streak_freeze_count: 0,
+    });
+    return 1;
+  }
+
+  if (!existingStreak) return 1;
+
+  const streak = existingStreak as UserStreak;
+
+  if (streak.last_activity_date === today) {
+    return streak.current_streak;
+  }
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+  const newStreak = streak.last_activity_date === yesterdayStr
+    ? streak.current_streak + 1
+    : 1;
+  const newLongest = Math.max(newStreak, streak.longest_streak);
+
+  await supabase.from('user_streaks').update({
+    current_streak: newStreak,
+    longest_streak: newLongest,
+    last_activity_date: today,
+  }).eq('user_id', userId);
+
+  return newStreak;
+}
+
+// Streak bilgisini getir
+export async function getUserStreak(userId: string): Promise<{ current_streak: number; longest_streak: number } | null> {
+  const { data, error } = await supabase
+    .from('user_streaks')
+    .select('current_streak, longest_streak')
+    .eq('user_id', userId)
+    .single();
+
+  if (error) return null;
+  return data as { current_streak: number; longest_streak: number };
 }
 
