@@ -53,7 +53,8 @@ export async function saveTestResult(
   totalScore: number,
   resultCategory: 'high' | 'medium' | 'low',
   resultTitle: string,
-  resultContent: string
+  resultContent: string,
+  isPusulaKids: boolean = false
 ): Promise<TestResult | null> {
 
   const { data, error } = await supabase
@@ -66,6 +67,7 @@ export async function saveTestResult(
       result_category: resultCategory,
       result_title: resultTitle,
       result_content: resultContent,
+      is_pusula_kids: isPusulaKids,
       completed_at: new Date().toISOString(),
     })
     .select()
@@ -224,6 +226,23 @@ export async function updateUserStreak(userId: string): Promise<number> {
   }).eq('user_id', userId);
 
   return newStreak;
+}
+
+// ConversationId ile ödeme kaydı getir (webhook doğrulama için)
+export async function getPaymentByConversationId(conversationId: string): Promise<Payment | null> {
+  const { data, error } = await supabase
+    .from('payments')
+    .select('*')
+    .eq('stripe_payment_id', conversationId)
+    .single();
+
+  if (error) {
+    if (error.code === 'PGRST116') return null; // Not found
+    console.error('Error fetching payment by conversationId:', error);
+    return null;
+  }
+
+  return data as Payment;
 }
 
 // Streak bilgisini getir

@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@clerk/nextjs';
 import { categories as pusulaCategories } from '@/data/pusula';
 import { categories as pusulaKidsCategories } from '@/data/pusula-kids';
 import { getBadgesByCategory, allTestBadges, type TestBadge } from '@/lib/test-badges';
@@ -330,14 +330,15 @@ export default function RozetlerPage() {
             <p className="text-white text-lg mb-4">
               Rozetlerini görmek için giriş yapman gerekiyor!
             </p>
-            <motion.button
-              onClick={() => router.push('/')}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-6 py-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-gray-900 font-bold rounded-full"
-            >
-              Giriş Yap
-            </motion.button>
+            <SignInButton mode="modal">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="px-6 py-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-gray-900 font-bold rounded-full"
+              >
+                Giriş Yap
+              </motion.button>
+            </SignInButton>
           </motion.div>
         )}
       </div>

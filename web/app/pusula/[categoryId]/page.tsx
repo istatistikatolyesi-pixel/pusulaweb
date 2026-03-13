@@ -68,7 +68,7 @@ export default function CategoryDetailPage() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: `linear-gradient(160deg, #FEFBFF 0%, #FAF5FF 25%, #F5F3FF 50%, #EDE9FE 80%, #F3E8FF 100%)` }}
+        style={{ backgroundColor: '#F8F7F4' }}
       >
         <motion.div
           animate={{ rotate: 360 }}
@@ -86,19 +86,32 @@ export default function CategoryDetailPage() {
   return (
     <div
       className="min-h-screen relative overflow-hidden"
-      style={{
-        background: `linear-gradient(160deg, #FEFBFF 0%, #FAF5FF 25%, #F5F3FF 50%, #EDE9FE 80%, #F3E8FF 100%)`,
-      }}
+      style={{ backgroundColor: '#F8F7F4' }}
     >
-      {/* Dekoratif arka plan */}
+      {/* ═══ Dot Grid Pattern ═══ */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(139,92,246,0.04) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* ═══ Ambient Gradient Blobs (category accent) ═══ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
-          className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full opacity-20"
-          style={{ background: `radial-gradient(circle, ${theme.accent}40 0%, transparent 70%)` }}
+          className="absolute -top-[10%] -right-[5%] w-[45%] h-[45%] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${theme.accent}18 0%, transparent 65%)`,
+            filter: 'blur(40px)',
+          }}
         />
         <div
-          className="absolute bottom-[-5%] left-[-5%] w-[35%] h-[35%] rounded-full opacity-15"
-          style={{ background: `radial-gradient(circle, ${theme.accent}30 0%, transparent 70%)` }}
+          className="absolute -bottom-[10%] -left-[5%] w-[40%] h-[40%] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${theme.accent}12 0%, transparent 65%)`,
+            filter: 'blur(40px)',
+          }}
         />
       </div>
 

@@ -64,8 +64,17 @@ export default function PusulaKidsLoadingPage() {
         }),
       }).catch(() => null);
 
-      // 2. Streak güncelle
-      await fetch('/api/user/streak', { method: 'POST' }).catch(() => null);
+      // 2. Streak güncelle ve güncel streak değerini al
+      let currentStreak = 0;
+      try {
+        const streakRes = await fetch('/api/user/streak', { method: 'POST' });
+        if (streakRes.ok) {
+          const streakData = await streakRes.json();
+          currentStreak = streakData.current_streak || 0;
+        }
+      } catch {
+        // sessizce devam et
+      }
 
       // 3. Paralel veri çek
       const [badgesRes, testCountRes, resultsRes] = await Promise.allSettled([
@@ -126,7 +135,7 @@ export default function PusulaKidsLoadingPage() {
             if (badge.id === 'parent-explorer') return hasKidsResult && kidsParentBadge !== undefined;
             return completedCategories.includes(badge.requirement.value as string);
           case 'streak':
-            return false;
+            return typeof badge.requirement.value === 'number' && currentStreak >= badge.requirement.value;
           case 'special':
             if (badge.requirement.value === 'all_tests') return allTestsCompleted;
             if (badge.requirement.value === 'all_categories_one') return allCategoriesHaveOne;
@@ -172,8 +181,8 @@ export default function PusulaKidsLoadingPage() {
           }
         }
       }
-    } catch {
-      // Hata olsa bile kullanıcıyı engelleme
+    } catch (error) {
+      console.error('Error saving kids test result:', error);
     }
   }
 

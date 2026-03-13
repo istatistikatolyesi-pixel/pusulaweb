@@ -17,14 +17,19 @@ export async function POST(request: Request) {
     const {
       categoryId,
       scaleId,
-      totalScore,
+      score,          // Client 'score' olarak gönderir
+      totalScore,     // Geriye uyumluluk için 'totalScore' da kabul et
       resultCategory,
       resultTitle,
       resultContent,
+      isPusulaKids,
     } = body;
 
+    // score veya totalScore kabul et (client 'score' gönderir)
+    const finalScore = score !== undefined ? score : totalScore;
+
     // Validasyon
-    if (!categoryId || !scaleId || totalScore === undefined || !resultCategory || !resultTitle || !resultContent) {
+    if (!categoryId || !scaleId || finalScore === undefined || !resultCategory || !resultTitle || !resultContent) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -35,10 +40,11 @@ export async function POST(request: Request) {
       userId,
       categoryId,
       scaleId,
-      totalScore,
+      finalScore,
       resultCategory,
       resultTitle,
-      resultContent
+      resultContent,
+      isPusulaKids ?? false
     );
 
     if (!result) {

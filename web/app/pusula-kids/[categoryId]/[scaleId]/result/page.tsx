@@ -48,12 +48,13 @@ export default function PusulaKidsResultPage() {
   const [pendingBadges, setPendingBadges] = useState<Badge[]>([]);
   const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
   const [showBadgeModal, setShowBadgeModal] = useState(false);
-  const [isPremium, setIsPremium] = useState(true);
+  const [isPremium, setIsPremium] = useState(false);
   const [nextScale, setNextScale] = useState<{ id: string; title: string } | null>(null);
   const [showCategoryCelebration, setShowCategoryCelebration] = useState(false);
   const [showJourneyCompletion, setShowJourneyCompletion] = useState(false);
 
   const resultCardRef = useRef<HTMLDivElement>(null);
+  const shareCardRef = useRef<HTMLDivElement>(null);
 
   const totalScore = scoreParam ? parseInt(scoreParam, 10) : 0;
   const resultCategory = (categoryParam as 'high' | 'medium' | 'low') || 'low';
@@ -92,7 +93,8 @@ export default function PusulaKidsResultPage() {
           setTimeout(() => setShowBadgeModal(true), 1200);
         }
         localStorage.removeItem('pendingBadges');
-      } catch {
+      } catch (error) {
+        console.error('Error parsing pending badges:', error);
         localStorage.removeItem('pendingBadges');
       }
     }
@@ -126,25 +128,50 @@ export default function PusulaKidsResultPage() {
   };
 
   const handleShare = async () => {
-    if (!result || !scale) return;
+    if (!result || !scale || !shareCardRef.current) return;
 
-    const shareText = `Pusula Kids Sonucum: ${result.title}\n\n${scale.title} değerlendirmesinden aldığımız sonuç: ${result.title}`;
-    const shareUrl = window.location.href;
+    try {
+      const canvas = await html2canvas(shareCardRef.current, {
+        backgroundColor: '#F59E0B',
+        scale: 3,
+        width: 1080,
+        height: 1920,
+        useCORS: true,
+      });
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Pusula Kids Sonucum',
-          text: shareText,
-          url: shareUrl,
-        });
-      } catch (err) {
-        console.log('Paylaşım iptal edildi');
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((blob) => resolve(blob!), 'image/png');
+      });
+
+      const file = new File([blob], 'pusula-kids-sonuc.png', { type: 'image/png' });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'Pusula Kids Sonucum',
+            text: `Pusula Kids Sonucum: ${result.title}`,
+            files: [file],
+          });
+        } catch (err: unknown) {
+          if ((err as Error).name !== 'AbortError') {
+            await handleDownloadImage(canvas);
+          }
+        }
+      } else {
+        await handleDownloadImage(canvas);
       }
-    } else {
+    } catch (error) {
+      console.error('Share error, falling back to clipboard:', error);
+      const shareUrl = window.location.href;
       await navigator.clipboard.writeText(shareUrl);
-      alert('Sonuç linki kopyalandı!');
     }
+  };
+
+  const handleDownloadImage = async (canvas: HTMLCanvasElement) => {
+    const link = document.createElement('a');
+    link.download = `pusula-kids-sonuc-story-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   };
 
   const handleDownload = async () => {
@@ -219,6 +246,33 @@ export default function PusulaKidsResultPage() {
           onClose={() => setShowJourneyCompletion(false)}
         />
       )}
+
+      {/* Instagram Story Paylaşım Kartı - Gizli */}
+      <div className="fixed -left-[9999px] top-0 pointer-events-none">
+        <div
+          ref={shareCardRef}
+          className="w-[1080px] h-[1920px] bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 flex flex-col items-center justify-center p-16 text-white relative overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+          <div className="relative z-10 text-center">
+            <div className="w-32 h-32 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-12 shadow-xl">
+              <Star className="w-16 h-16 text-white" />
+            </div>
+            <div className="inline-block bg-white/20 backdrop-blur-sm text-white text-2xl font-bold px-8 py-3 rounded-full mb-12 border border-white/30">
+              PUSULA KIDS SONUCU
+            </div>
+            <h1 className="text-7xl font-extrabold mb-16 leading-tight drop-shadow-lg">
+              {result?.title}
+            </h1>
+            <p className="text-3xl text-white/80 mb-12">{scale?.title}</p>
+            <div className="mb-16">
+              <div className="text-9xl font-bold mb-4">{totalScore}</div>
+              <div className="text-4xl text-white/70">/ {maxScore}</div>
+            </div>
+            <div className="mt-16 text-2xl text-white/60">pusula.app</div>
+          </div>
+        </div>
+      </div>
 
       <div className="relative z-10 container mx-auto max-w-4xl">
         {/* Header */}

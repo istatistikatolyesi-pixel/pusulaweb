@@ -48,7 +48,7 @@ export default function ResultPage() {
   const [pendingBadges, setPendingBadges] = useState<Badge[]>([]);
   const [currentBadgeIndex, setCurrentBadgeIndex] = useState(0);
   const [showBadgeModal, setShowBadgeModal] = useState(false);
-  const [isPremium, setIsPremium] = useState(true); // varsayılan true, kontrol sonrası güncellenir
+  const [isPremium, setIsPremium] = useState(false);
   const [nextScale, setNextScale] = useState<{ id: string; title: string } | null>(null);
   const [showCategoryCelebration, setShowCategoryCelebration] = useState(false);
   const [showJourneyCompletion, setShowJourneyCompletion] = useState(false);
@@ -97,7 +97,8 @@ export default function ResultPage() {
           setTimeout(() => setShowBadgeModal(true), 1200);
         }
         localStorage.removeItem('pendingBadges');
-      } catch {
+      } catch (error) {
+        console.error('Error parsing pending badges:', error);
         localStorage.removeItem('pendingBadges');
       }
     }
@@ -170,7 +171,8 @@ export default function ResultPage() {
       } else {
         await handleDownloadImage(canvas);
       }
-    } catch {
+    } catch (error) {
+      console.error('Share error, falling back to clipboard:', error);
       const shareUrl = window.location.href;
       await navigator.clipboard.writeText(shareUrl);
     }
@@ -193,7 +195,8 @@ export default function ResultPage() {
       link.click();
 
       setIsDownloading(false);
-    } catch {
+    } catch (error) {
+      console.error('Download error:', error);
       setIsDownloading(false);
     }
   };

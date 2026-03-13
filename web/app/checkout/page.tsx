@@ -44,8 +44,8 @@ export default function CheckoutPage() {
       const res = await fetch(`/api/user/profile?userId=${user.id}`);
       const data = await res.json();
       if (data.success) setProfile(data.profile);
-    } catch {
-      // sessizce devam et
+    } catch (error) {
+      console.error('Profile fetch error:', error);
     }
   };
 
@@ -91,7 +91,8 @@ export default function CheckoutPage() {
         }
         setLoading(false);
       }, 100);
-    } catch {
+    } catch (error) {
+      console.error('Checkout error:', error);
       setErrorMsg('Bir hata oluştu. Lütfen tekrar deneyin.');
       setLoading(false);
     }

@@ -22,9 +22,9 @@ export const categoryIconMap: { [key: string]: keyof typeof LucideIcons } = {
   // Pusula Kids Kategorileri
   'mizac-duygu-dunyasi': 'Moon',
   'sosyal-oyun-becerileri': 'Gamepad2',
-  'dusunme-ogrenme-stili': 'Brain',
-  'karakter-sorumluluk-bilinci': 'Star',
-  'oz-bakim-gunluk-yasam-becerileri': 'Droplet',
+  'ogrenme-zeka-gelisim': 'Brain',
+  'baglanma-ebeveynlik': 'Heart',
+  'davranis-duzenleme': 'Wind',
 };
 
 // Test icon mapping
@@ -145,24 +145,8 @@ export const pusulaKidsCategoryIcons: { [key: string]: { iconName: keyof typeof 
     colors: ['#FCD34D', '#FDE68A', '#FEF3C7'],
     gradient: 'from-yellow-300 via-amber-200 to-yellow-400',
   },
-  'dusunme-ogrenme-stili': {
-    iconName: 'FaBrain', // Zeka, öğrenme
-    colors: ['#8B5CF6', '#A78BFA', '#C4B5FD'],
-    gradient: 'from-purple-500 via-violet-400 to-purple-600',
-  },
-  'karakter-sorumluluk-bilinci': {
-    iconName: 'FaStar', // Değer, karakter
-    colors: ['#FCD34D', '#FDE68A', '#FEF3C7'],
-    gradient: 'from-yellow-300 via-amber-200 to-yellow-400',
-  },
-  'oz-bakim-gunluk-yasam-becerileri': {
-    iconName: 'FaSun', // Yaşam enerjisi, günlük rutin
-    colors: ['#F59E0B', '#FBBF24', '#FCD34D'],
-    gradient: 'from-yellow-400 via-amber-300 to-yellow-500',
-  },
-  // Eksik kategoriler
   'ogrenme-zeka-gelisim': {
-    iconName: 'FaBrain',
+    iconName: 'FaBrain', // Zeka, öğrenme
     colors: ['#8B5CF6', '#A78BFA', '#C4B5FD'],
     gradient: 'from-purple-500 via-violet-400 to-purple-600',
   },

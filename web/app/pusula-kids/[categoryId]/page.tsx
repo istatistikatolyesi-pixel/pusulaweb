@@ -65,7 +65,7 @@ export default function PusulaKidsCategoryDetailPage() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: `linear-gradient(160deg, #FFFBF0 0%, #FFF8E7 25%, #FFFBEB 50%, #FEF3C7 80%, #FFF7ED 100%)` }}
+        style={{ backgroundColor: '#F9F7F2' }}
       >
         <motion.div
           animate={{ rotate: 360 }}
@@ -83,19 +83,32 @@ export default function PusulaKidsCategoryDetailPage() {
   return (
     <div
       className="min-h-screen relative overflow-hidden"
-      style={{
-        background: `linear-gradient(160deg, #FFFBF0 0%, #FFF8E7 25%, #FFFBEB 50%, #FEF3C7 80%, #FFF7ED 100%)`,
-      }}
+      style={{ backgroundColor: '#F9F7F2' }}
     >
-      {/* Dekoratif arka plan */}
+      {/* ═══ Dot Grid Pattern ═══ */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(245,158,11,0.04) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* ═══ Ambient Gradient Blobs (category accent) ═══ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
-          className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full opacity-20"
-          style={{ background: `radial-gradient(circle, ${theme.accent}40 0%, transparent 70%)` }}
+          className="absolute -top-[10%] -right-[5%] w-[45%] h-[45%] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${theme.accent}18 0%, transparent 65%)`,
+            filter: 'blur(40px)',
+          }}
         />
         <div
-          className="absolute bottom-[-5%] left-[-5%] w-[35%] h-[35%] rounded-full opacity-15"
-          style={{ background: `radial-gradient(circle, ${theme.accent}30 0%, transparent 70%)` }}
+          className="absolute -bottom-[10%] -left-[5%] w-[40%] h-[40%] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${theme.accent}12 0%, transparent 65%)`,
+            filter: 'blur(40px)',
+          }}
         />
       </div>
 
@@ -250,11 +263,6 @@ export default function PusulaKidsCategoryDetailPage() {
                           />
                         )}
                       </div>
-                      {!isLocked && (
-                        <div className="bg-white/25 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full border border-white/30">
-                          {scale.questions?.length || 10} Soru
-                        </div>
-                      )}
                     </div>
 
                     <h3

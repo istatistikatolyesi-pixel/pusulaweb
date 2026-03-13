@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser } from '@clerk/nextjs';
+import { useUser, UserButton } from '@clerk/nextjs';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -86,8 +86,8 @@ export default function DashboardPage() {
           longest_streak: streakRes.value.longest_streak ?? 0,
         });
       }
-    } catch {
-      // sessizce devam et
+    } catch (error) {
+      console.error('Dashboard data fetch error:', error);
     } finally {
       setLoading(false);
     }
@@ -177,6 +177,14 @@ export default function DashboardPage() {
             <div className="text-white/70 text-xs md:text-sm hidden md:block">
               {user.emailAddresses[0]?.emailAddress}
             </div>
+            <UserButton
+              afterSignOutUrl="/"
+              appearance={{
+                elements: {
+                  avatarBox: 'w-8 h-8 ring-2 ring-white/30 ring-offset-2 ring-offset-purple-700',
+                },
+              }}
+            />
           </div>
         </div>
       </motion.header>

@@ -59,6 +59,7 @@ export interface TestResult {
   result_category: 'high' | 'medium' | 'low';
   result_title: string;
   result_content: string;
+  is_pusula_kids: boolean;
   completed_at: string;
   created_at: string;
 }

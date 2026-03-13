@@ -2,13 +2,35 @@
 
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Compass, Baby } from 'lucide-react';
 import MountainMap from '@/components/journey/MountainMap';
+import { useUser } from '@clerk/nextjs';
 
 export default function JourneyPage() {
   const router = useRouter();
+  const { user, isLoaded } = useUser();
   const [activeTab, setActiveTab] = useState<'pusula' | 'kids'>('pusula');
+
+  // Auth kontrolü — giriş yapmamış kullanıcıyı yönlendir
+  useEffect(() => {
+    if (isLoaded && !user) {
+      router.push('/sign-in');
+    }
+  }, [isLoaded, user, router]);
+
+  // Auth yükleniyor veya kullanıcı yok — loading göster
+  if (!isLoaded || !user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 flex items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+          className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative overflow-hidden">

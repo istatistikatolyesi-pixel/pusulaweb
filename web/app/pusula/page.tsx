@@ -7,30 +7,55 @@ import Image from 'next/image';
 import { categories } from '@/data/pusula';
 import { HoverableIcon, pusulaCategoryIcons } from '@/lib/icons';
 import { getCategoryTheme } from '@/lib/categoryTheme';
-import { ArrowLeft, ArrowRight, Sparkles, Home } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, Home, LogIn, LayoutDashboard } from 'lucide-react';
 import JourneyHeroMap from '@/components/journey/JourneyHeroMap';
+import { useUser, SignInButton, UserButton } from '@clerk/nextjs';
 
 export default function PusulaPage() {
   const router = useRouter();
+  const { user, isLoaded } = useUser();
 
   return (
     <div
       className="min-h-screen relative overflow-hidden"
-      style={{
-        background: `linear-gradient(160deg, #FEFBFF 0%, #FAF5FF 25%, #F5F3FF 50%, #EDE9FE 80%, #F3E8FF 100%)`,
-      }}
+      style={{ backgroundColor: '#F8F7F4' }}
     >
-      {/* Dekoratif arka plan */}
+      {/* ═══ Dot Grid Pattern ═══ */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(139,92,246,0.04) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* ═══ Ambient Gradient Blobs ═══ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full opacity-25" style={{ background: 'radial-gradient(circle, #DDD6FE 0%, transparent 70%)' }} />
-        <div className="absolute bottom-[-5%] left-[-5%] w-[35%] h-[35%] rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #C4B5FD 0%, transparent 70%)' }} />
+        <motion.div
+          animate={{ x: [0, 40, 0], y: [0, -25, 0] }}
+          transition={{ duration: 35, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -top-[10%] -left-[5%] w-[50%] h-[50%] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(139,92,246,0.10) 0%, transparent 65%)',
+            filter: 'blur(40px)',
+          }}
+        />
+        <motion.div
+          animate={{ x: [0, -30, 0], y: [0, 30, 0] }}
+          transition={{ duration: 40, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -bottom-[10%] -right-[5%] w-[45%] h-[45%] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(196,181,253,0.08) 0%, transparent 65%)',
+            filter: 'blur(40px)',
+          }}
+        />
       </div>
 
       {/* Header */}
       <motion.header
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/70 border-b border-gray-200/50 flex items-center"
+        className="sticky top-0 z-50 p-4 md:p-6 backdrop-blur-xl bg-white/70 border-b border-gray-200/50 flex items-center justify-between"
       >
         <motion.button
           onClick={() => router.push('/')}
@@ -41,6 +66,30 @@ export default function PusulaPage() {
         >
           <Home className="w-5 h-5" />
         </motion.button>
+
+        {isLoaded && (
+          <div className="flex items-center gap-2">
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/70 border border-gray-200 shadow-sm text-xs font-semibold text-gray-600 hover:text-purple-600 hover:border-purple-200 transition-all"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Dashboard</span>
+                </Link>
+                <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: 'w-8 h-8' } }} />
+              </>
+            ) : (
+              <SignInButton mode="modal">
+                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/70 border border-gray-200 shadow-sm text-xs font-semibold text-gray-600 hover:text-purple-600 hover:border-purple-200 transition-all">
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Giriş Yap</span>
+                </button>
+              </SignInButton>
+            )}
+          </div>
+        )}
       </motion.header>
 
       <div className="relative z-10 container mx-auto px-4 py-6 md:py-12 max-w-7xl">
